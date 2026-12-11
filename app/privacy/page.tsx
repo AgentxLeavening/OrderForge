@@ -171,6 +171,17 @@ export default function PrivacyPage() {
           </p>
         </Section>
 
+        <Section title="Free trials and billing">
+          <p>
+            Paid plans are billed through Stripe; we never see or store your card number.
+            To keep the free trial to one per person, we keep a one-way hash of your email
+            address, and the identifiers Stripe and your marketplace give us for your card
+            and shop. These cannot be turned back into the original details and are kept
+            even if you delete your account, so that a deleted account cannot be used to
+            start another trial.
+          </p>
+        </Section>
+
         <Section title="Changes to this policy">
           <p>
             If this policy changes in a way that affects how your data is handled, we will
