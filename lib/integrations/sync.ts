@@ -1,5 +1,6 @@
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { channelFeeFixed, channelFeePct } from '@/lib/pricing'
+import { claimShopForTrial } from '@/lib/billingServer'
 import type { MarketplaceProvider, NormalizedOrder } from './types'
 
 // Deducts a product's BOM for one auto-matched marketplace order — mirrors
@@ -98,6 +99,7 @@ async function openConnection(admin: Admin, provider: MarketplaceProvider, userI
       .from('marketplace_connections')
       .update({ external_shop_id: shop.externalShopId, external_shop_name: shop.externalShopName })
       .eq('id', connection.id)
+    await claimShopForTrial(admin, userId, provider.id, shop.externalShopId)
   }
 
   return { connection, accessToken, shopId }

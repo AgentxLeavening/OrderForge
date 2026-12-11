@@ -1,6 +1,6 @@
 // What each plan can do, and which plan a subscription row currently means.
 //
-// Pure logic with no Supabase or Stripe imports, so it is unit-tested directly
+// Pure logic (the only import is a Supabase type), so it is unit-tested directly
 // (test/entitlements.test.ts) and callable from API routes, server components
 // and the webhook alike. The plan is derived from the `subscriptions` row
 // (migration 039), never stored: the row says what Stripe told us, and this
@@ -8,6 +8,8 @@
 //
 // Enforce on the server. A locked button in the UI is a courtesy; the API
 // route behind it must call can() / withinLimit() itself.
+
+import type { SupabaseClient } from '@supabase/supabase-js'
 
 export type Plan = 'free' | 'pro'
 
@@ -104,22 +106,11 @@ export function withinLimit(plan: Plan, limit: Limit, used: number): boolean {
 // ---- loading ----------------------------------------------------------------
 
 /**
- * The slice of a Supabase client this needs, so the module stays free of the
- * Supabase import. Pass the service-role client (lib/supabase/admin.ts) from
- * server code that already verified `userId`; the user's own server client
- * works too because RLS lets them read their own row.
+ * Pass the service-role client (lib/supabase/admin.ts) from server code that
+ * already verified `userId`; the user's own server client works too because
+ * RLS lets them read their own row.
  */
-type SubscriptionReader = {
-  from(table: 'subscriptions'): {
-    select(columns: string): {
-      eq(column: 'user_id', value: string): {
-        maybeSingle(): PromiseLike<{ data: unknown; error: { message: string } | null }>
-      }
-    }
-  }
-}
-
-export async function getPlanForUser(client: SubscriptionReader, userId: string, now: Date = new Date()): Promise<Plan> {
+export async function getPlanForUser(client: SupabaseClient, userId: string, now: Date = new Date()): Promise<Plan> {
   const { data, error } = await client
     .from('subscriptions')
     .select('status, trial_ends_at, current_period_end')

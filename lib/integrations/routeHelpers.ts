@@ -4,6 +4,8 @@ import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { generatePkcePair, generateState } from './pkce'
 import { syncProviderOrders } from './sync'
 import type { MarketplaceProvider } from './types'
+import { getPlanForUser, withinLimit } from '../entitlements'
+import { claimShopForTrial } from '../billingServer'
 
 // Shared implementation behind every app/api/integrations/<provider>/* route
 // — only the provider module (etsy.ts / ebay.ts) differs per platform.
@@ -72,6 +74,19 @@ export async function handleCallback(provider: MarketplaceProvider, request: Nex
   try {
     const tokens = await provider.exchangeCodeForToken({ code, codeVerifier, shopDomain })
     const admin = createSupabaseAdminClient()
+
+    // Free plans get one marketplace connection. Reconnecting a provider the
+    // user already has is always fine; only a NEW provider counts.
+    const plan = await getPlanForUser(admin, user.id)
+    const { count: otherConnections } = await admin
+      .from('marketplace_connections')
+      .select('*', { count: 'exact', head: true })
+      .eq('user_id', user.id)
+      .neq('provider', provider.id)
+    if (!withinLimit(plan, 'marketplace_connections', otherConnections ?? 0)) {
+      return NextResponse.redirect(settingsUrl('plan_limit'))
+    }
+
     const { error } = await admin.from('marketplace_connections').upsert(
       {
         user_id: user.id,
@@ -89,6 +104,8 @@ export async function handleCallback(provider: MarketplaceProvider, request: Nex
       { onConflict: 'user_id,provider' }
     )
     if (error) throw error
+
+    if (tokens.shopId) await claimShopForTrial(admin, user.id, provider.id, tokens.shopId)
 
     const res = NextResponse.redirect(settingsUrl('connected'))
     res.cookies.delete(stateCookie(provider.id))
