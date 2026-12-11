@@ -2,6 +2,7 @@
 
 import { usePlan } from '@/app/components/PlanProvider'
 import UpgradePrompt from '@/app/components/UpgradePrompt'
+import { BRAND_SLUG } from '@/lib/brand'
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
@@ -149,7 +150,7 @@ export default function ReorderListPage() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `orderforge-reorder-list-${new Date().toISOString().slice(0, 10)}.csv`
+    a.download = `${BRAND_SLUG}-reorder-list-${new Date().toISOString().slice(0, 10)}.csv`
     a.click()
     URL.revokeObjectURL(url)
   }

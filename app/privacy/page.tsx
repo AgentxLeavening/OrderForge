@@ -1,9 +1,10 @@
+import { BRAND_NAME } from '@/lib/brand'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy · OrderForge',
-  description: 'What data OrderForge collects, why, and how to have it deleted.',
+  title: `Privacy Policy · ${BRAND_NAME}`,
+  description: `What data ${BRAND_NAME} collects, why, and how to have it deleted.`,
 }
 
 // Public (no auth — proxy.ts only guards /dashboard and /api/integrations), because
@@ -33,15 +34,15 @@ export default function PrivacyPage() {
     <div className="min-h-screen bg-gray-950 px-6 py-12">
       <div className="max-w-2xl mx-auto">
         <Link href="/" className="text-indigo-400 hover:text-indigo-300 text-sm">
-          ← OrderForge
+          ← {BRAND_NAME}
         </Link>
 
         <h1 className="text-3xl font-bold text-white mt-6 mb-2">Privacy Policy</h1>
         <p className="text-gray-500 text-sm mb-10">Last updated {LAST_UPDATED}</p>
 
-        <Section title="What OrderForge is">
+        <Section title={`What ${BRAND_NAME} is`}>
           <p>
-            OrderForge is an order, inventory, and pricing tool for independent makers and
+            {BRAND_NAME} is an order, inventory, and pricing tool for independent makers and
             small shops. You sign up as a seller, record your own orders and stock, and
             optionally connect a marketplace account so your sales import automatically.
           </p>

@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@/lib/brand'
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -13,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "OrderForge",
+  title: BRAND_NAME,
   description: "Order, inventory, and pricing management for makers and small shops.",
 };
 
