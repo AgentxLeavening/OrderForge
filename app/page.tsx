@@ -39,7 +39,7 @@ const FEATURES = [
   },
   {
     title: 'Built for makers, not generic retail',
-    body: 'Commissions, 3D print jobs, resin, cards — order types and a pricing model built around time and materials, not SKUs and warehouses.',
+    body: 'Commissions, 3D print jobs, resin, leatherwork — order types and a pricing model built around time and materials, not SKUs and warehouses.',
   },
 ]
 

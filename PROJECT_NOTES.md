@@ -756,7 +756,7 @@ on the order page.
 - **The card hides itself when the work isn't priced by the hour** (2026-09-15,
   user's call): no estimate (the product template's `est_time` is 0/null, or
   the order was never templated) *and* no time logged yet collapses it to a
-  "+ Track time on this order" link. Card lots and resale one-offs don't want a
+  "+ Track time on this order" link. Flat-fee commissions and resale one-offs don't want a
   timer. An order with any time already logged always renders in full, so
   tracked work can't vanish behind the collapse.
 - **"Earning per hour" = (revenue − materials − shipping − fees) ÷ actual
