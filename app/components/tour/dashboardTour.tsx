@@ -95,7 +95,7 @@ type MockCard = { id: string; title: string; num: string; kind: string; client?:
 
 const CARDS: MockCard[] = [
   { id: 'mug', title: 'Handmade mug set', num: 'ORD-104271', kind: 'other', client: 'Jordan P.', channel: 'Etsy' },
-  { id: 'cards', title: 'Card lot, 50 cards', num: 'ORD-558210', kind: 'card_lot', client: 'Sam R.', channel: 'eBay' },
+  { id: 'cards', title: 'Custom leather wallet', num: 'ORD-558210', kind: 'commission', client: 'Sam R.', channel: 'eBay' },
   { id: 'key', title: 'Custom keychain', num: 'ORD-311904', kind: 'print_job', client: 'Alex T.', channel: 'Direct' },
   { id: 'gift', title: '3D Printed Gift', num: 'ORD-208853', kind: 'print_job', client: 'Casey L.', channel: 'Craft fair' },
 ]

@@ -19,7 +19,6 @@ type Client = {
 const PLATFORM_LABELS: Record<string, string> = {
   etsy: '🛍️ Etsy',
   ebay: '📦 eBay',
-  tcgplayer: '🃏 TCGPlayer',
   local: '🤝 Local',
   website: '🌐 Website',
   other: '📋 Other',
@@ -279,7 +278,6 @@ export default function ClientsPage() {
                 >
                   <option value="etsy">🛍️ Etsy</option>
                   <option value="ebay">📦 eBay</option>
-                  <option value="tcgplayer">🃏 TCGPlayer</option>
                   <option value="local">🤝 Local</option>
                   <option value="website">🌐 Website</option>
                   <option value="other">📋 Other</option>

@@ -445,7 +445,6 @@ export default function NewOrderModal({ userId, onClose, onCreated }: Props) {
             >
               <option value="commission">Commission / Craft</option>
               <option value="print_job">3D Print Job</option>
-              <option value="card_lot">Card Lot</option>
               <option value="wholesale">Wholesale</option>
               <option value="other">Other</option>
             </select>

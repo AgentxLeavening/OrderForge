@@ -139,7 +139,7 @@ export default function OrderTime({
 
   const inputClass = 'bg-gray-800 border border-gray-700 rounded-lg px-3 py-2.5 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-indigo-500'
 
-  // Plenty of work isn't priced by the hour at all — a card lot, a resale
+  // Plenty of work isn't priced by the hour at all — a flat-fee commission, a resale
   // one-off, anything whose product template has no est_time. A timer on those
   // is clutter, so the card collapses to a single link until it's wanted.
   // Any order with time already logged always shows in full, so tracked work

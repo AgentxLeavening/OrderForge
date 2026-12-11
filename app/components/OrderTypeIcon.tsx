@@ -1,6 +1,5 @@
 const EMOJI: Record<string, string> = {
   commission: '🎨',
-  card_lot: '🃏',
   wholesale: '📦',
   other: '📋',
 }
