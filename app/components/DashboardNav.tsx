@@ -28,6 +28,7 @@ const LINKS = [
   { href: '/dashboard/expenses', label: 'Expenses', hint: 'Money out, receipts, subscriptions' },
   { href: '/dashboard/reports', label: 'Reports', hint: 'Profitability, reorder list, tax export' },
   { href: '/dashboard/settings', label: 'Settings', hint: 'Pricing, payments, marketplaces' },
+  { href: '/dashboard/billing', label: 'Plan & billing', hint: 'Your plan, trial and usage' },
 ]
 
 const STORAGE_KEY = 'orderforge.sidebar.collapsed'

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { stripeClient, stripeConfigured, toStripeAmount } from '@/lib/stripe'
 import { canRespond, type QuoteSnapshot, type QuoteStatus } from '@/lib/quotes'
+import { can, getPlanForUser } from '@/lib/entitlements'
 
 // POST /api/stripe/checkout  { token }
 //
@@ -61,6 +62,12 @@ export async function POST(request: NextRequest) {
   // details clear, and a session created against such an account fails anyway.
   if (!account?.charges_enabled) {
     return NextResponse.json({ error: 'This seller can’t take card payments yet.' }, { status: 409 })
+  }
+
+  // Card checkout is a Pro feature. The buyer is told neutrally: it is the
+  // seller's plan, not something they can act on.
+  if (!can(await getPlanForUser(admin, quote.user_id), 'stripe_checkout')) {
+    return NextResponse.json({ error: 'This seller can’t take card payments right now.' }, { status: 409 })
   }
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'

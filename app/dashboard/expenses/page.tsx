@@ -1,5 +1,6 @@
 'use client'
 
+import { usePlan } from '@/app/components/PlanProvider'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -41,6 +42,7 @@ export default function ExpensesPage() {
   const [vendor, setVendor] = useState('')
   const [incurredOn, setIncurredOn] = useState(todayLocal())
   const [note, setNote] = useState('')
+  const { can } = usePlan()
   const [recurrence, setRecurrence] = useState<string>('')
   const [addingDue, setAddingDue] = useState(false)
 
@@ -150,7 +152,7 @@ export default function ExpensesPage() {
             <input value={vendor} onChange={e => setVendor(e.target.value)} placeholder="Where from" className={`${inputClass} md:col-span-2`} />
             <input type="date" value={incurredOn} onChange={e => setIncurredOn(e.target.value)} className={`${inputClass} md:col-span-2`} />
             <input value={note} onChange={e => setNote(e.target.value)} placeholder="Note (optional)" className={`${inputClass} md:col-span-2`} />
-            <select value={recurrence} onChange={e => setRecurrence(e.target.value)} className={`${inputClass} md:col-span-2`} aria-label="How often it repeats">
+            <select value={recurrence} onChange={e => setRecurrence(e.target.value)} className={`${inputClass} md:col-span-2`} aria-label="How often it repeats" disabled={!can('recurring_orders')} title={can('recurring_orders') ? undefined : 'Recurring expenses are a Pro feature'}>
               {RECURRENCE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
             <button onClick={addExpense} disabled={saving} className="col-span-2 md:col-span-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg transition text-sm disabled:opacity-50">
@@ -248,11 +250,15 @@ export default function ExpensesPage() {
                     <Link href={`/dashboard/orders/${e.order_id}`} className="text-indigo-400 hover:text-indigo-300 ml-2">{e.orders.order_number}</Link>
                   )}
                 </span>
-                <ExpenseReceipt
-                  expenseId={e.id}
-                  receiptPath={e.receipt_path}
-                  onChange={path => setExpenses(prev => prev.map(x => (x.id === e.id ? { ...x, receipt_path: path } : x)))}
-                />
+                {(can('expense_receipts') || e.receipt_path) ? (
+                  <ExpenseReceipt
+                    expenseId={e.id}
+                    receiptPath={e.receipt_path}
+                    onChange={path => setExpenses(prev => prev.map(x => (x.id === e.id ? { ...x, receipt_path: path } : x)))}
+                  />
+                ) : (
+                  <span className="text-xs text-gray-600" title="Receipts are a Pro feature">Receipt (Pro)</span>
+                )}
                 <span className="text-white font-medium md:text-right">{money(e.amount)}</span>
                 <button onClick={() => removeExpense(e)} className="text-gray-600 hover:text-red-400 transition text-lg leading-none self-end md:self-auto" aria-label="Delete expense">×</button>
               </div>
