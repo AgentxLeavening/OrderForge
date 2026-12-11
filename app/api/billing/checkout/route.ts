@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
-import { billingConfigured, billingStripe, isInterval, planCheckout, priceIdFor } from '@/lib/billing'
+import { billingConfigured, billingStripe, billingTestMode, isInterval, planCheckout, priceIdFor } from '@/lib/billing'
 import { ensureSubscription } from '@/lib/billingServer'
 
 // POST /api/billing/checkout { interval: 'month' | 'year' } — start a Pro
@@ -45,7 +45,16 @@ export async function POST(request: NextRequest) {
     const stripe = billingStripe()
     let customerId = sub.stripe_customer_id
     if (!customerId) {
-      const customer = await stripe.customers.create({ email: user.email ?? undefined, metadata: { user_id: user.id } })
+      // Test mode only: BILLING_TEST_CLOCK_ID attaches the new customer to a
+      // Stripe test clock, so a trial can be fast-forwarded to see the first
+      // paid invoice (and its intro discount). A clock can only be attached
+      // when the customer is created, hence it lives here. Ignored in live mode.
+      const testClock = billingTestMode() ? process.env.BILLING_TEST_CLOCK_ID : undefined
+      const customer = await stripe.customers.create({
+        email: user.email ?? undefined,
+        metadata: { user_id: user.id },
+        ...(testClock ? { test_clock: testClock } : {}),
+      })
       customerId = customer.id
       const { error } = await admin.from('subscriptions').update({ stripe_customer_id: customerId }).eq('user_id', user.id)
       if (error) throw new Error(error.message)
