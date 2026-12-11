@@ -1,5 +1,6 @@
 'use client'
 
+import { BRAND_NAME } from '@/lib/brand'
 import { useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
@@ -57,7 +58,7 @@ export default function SignupPage() {
     <div className="min-h-screen bg-gray-950 flex items-center justify-center">
       <div className="bg-gray-900 p-8 rounded-2xl w-full max-w-md border border-gray-800">
         <h1 className="text-2xl font-bold text-white mb-2">Create your account</h1>
-        <p className="text-gray-400 mb-6">Start managing your orders with OrderForge</p>
+        <p className="text-gray-400 mb-6">Start managing your orders with {BRAND_NAME}</p>
 
         {error && (
           <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-lg mb-4 text-sm">

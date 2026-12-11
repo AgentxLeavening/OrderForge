@@ -1,5 +1,6 @@
 'use client'
 
+import { BRAND_SLUG } from '@/lib/brand'
 import { useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
@@ -131,7 +132,7 @@ export default function TaxExportPage() {
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `orderforge-tax-export-${startDate}-to-${endDate}.csv`
+      a.download = `${BRAND_SLUG}-tax-export-${startDate}-to-${endDate}.csv`
       a.click()
       URL.revokeObjectURL(url)
     } catch (e) {

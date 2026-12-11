@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@/lib/brand'
 import type { TourState, Tour } from './HelpTour'
 import { click, move, set, type, wait } from './HelpTour'
 import { Box, Button, Callout, Field, PageHeader, Select, on, str } from './mock'
@@ -125,7 +126,7 @@ export const productTour: Tour = {
     },
     {
       title: 'Name it and price it',
-      caption: <>Call it <strong className="text-gray-200">3D Printed Gift</strong>. Price and time are optional: leave the price blank and OrderForge suggests one from your markup. We&apos;ll say $12.00 and half an hour.</>,
+      caption: <>Call it <strong className="text-gray-200">3D Printed Gift</strong>. Price and time are optional: leave the price blank and {BRAND_NAME} suggests one from your markup. We&apos;ll say $12.00 and half an hour.</>,
       initial: { ...base },
       steps: [
         move('name'), click({ focus: 'name' }), type('name', '3D Printed Gift'),
