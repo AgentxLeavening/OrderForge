@@ -1,5 +1,8 @@
 'use client'
 
+import { usePlan } from '@/app/components/PlanProvider'
+import UpgradePrompt from '@/app/components/UpgradePrompt'
+import { BRAND_SLUG } from '@/lib/brand'
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
@@ -147,12 +150,21 @@ export default function ReorderListPage() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `orderforge-reorder-list-${new Date().toISOString().slice(0, 10)}.csv`
+    a.download = `${BRAND_SLUG}-reorder-list-${new Date().toISOString().slice(0, 10)}.csv`
     a.click()
     URL.revokeObjectURL(url)
   }
 
+  const { can } = usePlan()
   const selectClass = 'bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500'
+
+  if (!can('reorder_list')) {
+    return (
+      <div className="min-h-screen bg-gray-950 p-6">
+        <div className="max-w-2xl mx-auto"><UpgradePrompt what="The reorder list" /></div>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-gray-950 p-6">

@@ -1,9 +1,10 @@
+import { BRAND_NAME } from '@/lib/brand'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'OrderForge — know what you actually made',
+  title: `${BRAND_NAME} — know what you actually made`,
   description:
     'Order, inventory, and pricing management for makers and small shops. Track real profit per order — materials, labor, marketplace fees, and shipping included — across Etsy, eBay, Shopify, and one-off sales.',
 }
@@ -63,7 +64,7 @@ export default function LandingPage() {
     <div className="min-h-screen bg-gray-950 text-white">
       <header className="border-b border-gray-800">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-          <span className="text-indigo-400 font-bold text-lg">OrderForge</span>
+          <span className="text-indigo-400 font-bold text-lg">{BRAND_NAME}</span>
           <div className="flex items-center gap-3">
             <Link href="/login" className="text-gray-400 hover:text-white text-sm px-3 py-2">
               Sign in
@@ -123,7 +124,7 @@ export default function LandingPage() {
             it's for — so the first thing a visitor sees below the pitch is a
             workbench, not a dashboard mock-up. The middle frame sits lower on
             wider screens to break up the row. */}
-        <section className="max-w-5xl mx-auto px-6 pb-20" aria-label="The makers OrderForge is built for">
+        <section className="max-w-5xl mx-auto px-6 pb-20" aria-label={`The makers ${BRAND_NAME} is built for`}>
           <div className="grid grid-cols-3 gap-3 sm:gap-5">
             {PHOTO_ROW.map((p, i) => (
               <figure
@@ -225,7 +226,7 @@ export default function LandingPage() {
 
       <footer className="border-t border-gray-800">
         <div className="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-gray-500">
-          <span>© {new Date().getFullYear()} OrderForge</span>
+          <span>© {new Date().getFullYear()} {BRAND_NAME}</span>
           <span className="text-gray-600 text-xs text-center">
             Photos: Vlada Karpovich, Jakub Zerdzicki, M Kamran Arvi, Dilara Haziroglu, cottonbro studio, Lantip — via Pexels
           </span>

@@ -1073,3 +1073,58 @@ Design notes for whoever picks this up:
 - TikTok Shop/Facebook: fully unverified, no credentials tested at all yet.
 - ~~Marketplace sync is manual~~ — **scheduled sync added 2026-09-14**, see
   below. The "Sync now" button stays as a manual override.
+
+## Paid plans (billing the app's own users) — built 2026-12-11, NOT yet live
+
+Separate from Stripe Connect (sellers taking payments from their customers).
+Plans: **Free** (15 orders/month, 10 clients, 1 marketplace connection, invoice
+footer) and **Pro** ($12/month or $99/year). 14-day Pro trial for everyone;
+existing users get one too (migration 039 backfill). Add a card during the
+trial and the first term is discounted: **$75 first year / $7.99 first month**,
+then the normal price. Once per person (`subscriptions.intro_offer_used`).
+
+Code map: `lib/entitlements.ts` (plan rules, Pro features, limits),
+`lib/billing.ts` (billing Stripe client, checkout planning, Stripe→row mapping),
+`lib/billingServer.ts` (row creation, usage), `lib/trialClaims.ts`
+(one-trial-per-person), `app/api/billing/{status,checkout,portal,webhook}`,
+`app/components/PlanProvider.tsx`, `app/dashboard/billing/page.tsx`.
+
+Why the discount is applied in the webhook (`invoice.created`) and not as a
+Checkout coupon: it is not documented whether a `once` coupon is spent on the
+$0 trial invoice. Applying it to the first paid draft invoice avoids the question.
+
+Trial abuse (option A): hashed normalised email claim at trial start, Stripe card
+fingerprint claim in the webhook (a reused card ends the trial immediately), shop
+claim when a marketplace connects, soft signals in `abuse_flags` (read with SQL;
+nothing reads them yet). `trial_claims` has no FK to `auth.users` on purpose.
+
+Enforcement: orders/clients limits are DB triggers (migration 040) because the
+browser inserts them directly; marketplace limit is in `handleCallback`; card
+checkout is checked in `/api/stripe/checkout`. Tax export, reorder list,
+recurring expenses, receipts and the invoice footer are UI-only gates (the data
+is the user's own, read through RLS). Imported marketplace orders bypass the
+order limit (service role) but still count toward it.
+
+### To go live — nothing below has been done
+1. Create a SEPARATE Stripe account for billing (test mode first). In it: a
+   Product "Pro" with a $12/month and a $99/year Price; two coupons, each
+   duration `once`, restricted to the Pro product: **$4.01 off** (monthly)
+   and **$24.00 off** (yearly); a webhook endpoint at
+   `<app>/api/billing/webhook` for `customer.subscription.created|updated|deleted`
+   and `invoice.created`; enable the Customer Portal.
+2. New environment variables (Vercel + `.env.local`):
+   `BILLING_STRIPE_SECRET_KEY`, `BILLING_STRIPE_WEBHOOK_SECRET`,
+   `BILLING_PRICE_MONTHLY`, `BILLING_PRICE_YEARLY`,
+   `BILLING_INTRO_COUPON_MONTHLY`, `BILLING_INTRO_COUPON_YEARLY`,
+   `TRIAL_CLAIM_SALT` (long random string; changing it later resets every
+   claim, so treat it as permanent).
+3. Migrations in order: **039** (tables + trial backfill), deploy the app, then
+   **040** (limit triggers). 040 treats users with no subscriptions row as Free,
+   so it must not run before 039's backfill. Assumes `orders.created_at` and
+   `orders.user_id`, `clients.user_id` exist (the base tables are not in
+   `db/migrations`).
+4. Test in Stripe test mode: trial + card, and check the first paid invoice
+   carries the discount; reuse a test card on a second account to see the
+   trial end; cancel via the portal.
+5. Supabase email confirmation must be ON, since the no-card trial starts only
+   for a confirmed email.

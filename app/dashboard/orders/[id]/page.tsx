@@ -10,6 +10,8 @@ import { computeOrderEconomics, costState } from '@/lib/pricing'
 import OrderPayments from '@/app/components/OrderPayments'
 import OrderTime from '@/app/components/OrderTime'
 import { invoiceTotals } from '@/lib/invoiceTotals'
+import { usePlan } from '@/app/components/PlanProvider'
+import { BRAND_NAME } from '@/lib/brand'
 
 
 type Order = {
@@ -96,6 +98,7 @@ export default function OrderDetailPage() {
   const router = useRouter()
   const params = useParams()
   const id = params.id as string
+  const { can } = usePlan()
 
   const [order, setOrder] = useState<Order | null>(null)
   const [lineItems, setLineItems] = useState<LineItem[]>([])
@@ -466,6 +469,7 @@ const handleGenerateInvoice = async () => {
     notes: notes || undefined,
     taxRate,
     payments,
+    madeWith: can('unbranded_invoices') ? undefined : `Made with ${BRAND_NAME}`,
   })
 
   // Download it

@@ -1,5 +1,6 @@
 'use client'
 
+import { BRAND_NAME } from '@/lib/brand'
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -28,6 +29,7 @@ const LINKS = [
   { href: '/dashboard/expenses', label: 'Expenses', hint: 'Money out, receipts, subscriptions' },
   { href: '/dashboard/reports', label: 'Reports', hint: 'Profitability, reorder list, tax export' },
   { href: '/dashboard/settings', label: 'Settings', hint: 'Pricing, payments, marketplaces' },
+  { href: '/dashboard/billing', label: 'Plan & billing', hint: 'Your plan, trial and usage' },
 ]
 
 const STORAGE_KEY = 'orderforge.sidebar.collapsed'
@@ -124,7 +126,7 @@ export default function DashboardNav() {
         className={`${collapsed ? 'sticky' : 'fixed md:sticky'} top-0 left-0 z-40 h-screen supports-[height:100dvh]:h-dvh shrink-0 flex flex-col bg-gray-900 border-r border-gray-800 transition-[width] duration-200 ${collapsed ? 'w-16' : 'w-60'}`}
       >
         <div className={`shrink-0 flex items-center py-3 ${collapsed ? 'justify-center px-2' : 'justify-between px-4'}`}>
-          {!collapsed && <Link href="/dashboard" onClick={onNavigate} className="text-indigo-400 font-bold text-lg">OrderForge</Link>}
+          {!collapsed && <Link href="/dashboard" onClick={onNavigate} className="text-indigo-400 font-bold text-lg">{BRAND_NAME}</Link>}
           <button
             type="button"
             onClick={toggle}

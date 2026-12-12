@@ -1,5 +1,8 @@
 'use client'
 
+import { usePlan } from '@/app/components/PlanProvider'
+import UpgradePrompt from '@/app/components/UpgradePrompt'
+import { BRAND_SLUG } from '@/lib/brand'
 import { useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
@@ -131,7 +134,7 @@ export default function TaxExportPage() {
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `orderforge-tax-export-${startDate}-to-${endDate}.csv`
+      a.download = `${BRAND_SLUG}-tax-export-${startDate}-to-${endDate}.csv`
       a.click()
       URL.revokeObjectURL(url)
     } catch (e) {
@@ -141,8 +144,17 @@ export default function TaxExportPage() {
     setDownloading(false)
   }
 
+  const { can } = usePlan()
   const inputClass = 'w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-indigo-500'
   const labelClass = 'text-sm text-gray-400 mb-1 block'
+
+  if (!can('tax_export')) {
+    return (
+      <div className="min-h-screen bg-gray-950 p-6">
+        <div className="max-w-2xl mx-auto"><UpgradePrompt what="The tax export" /></div>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-gray-950 p-6">

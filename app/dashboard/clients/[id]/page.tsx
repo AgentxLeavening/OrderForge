@@ -1,5 +1,6 @@
 'use client'
 
+import { BRAND_NAME } from '@/lib/brand'
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter, useParams } from 'next/navigation'
@@ -182,7 +183,7 @@ export default function ClientDetailPage() {
             ← Clients
           </Link>
           <span className="text-gray-700">|</span>
-          <span className="text-indigo-400 font-bold">OrderForge</span>
+          <span className="text-indigo-400 font-bold">{BRAND_NAME}</span>
         </div>
         <button
           onClick={deleteClient}

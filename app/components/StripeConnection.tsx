@@ -1,5 +1,6 @@
 'use client'
 
+import { BRAND_NAME } from '@/lib/brand'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 
@@ -146,7 +147,7 @@ export default function StripeConnection({ notice }: { notice: string | null }) 
 
       {ready && (
         <p className="text-gray-600 text-xs mt-3">
-          Stripe charges its usual per-payment fee and pays out to your bank. OrderForge takes nothing and never holds your money.
+          Stripe charges its usual per-payment fee and pays out to your bank. {BRAND_NAME} takes nothing and never holds your money.
         </p>
       )}
       {status && (

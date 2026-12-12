@@ -32,6 +32,8 @@ type InvoiceData = {
   taxRate?: number
   /** Payments already taken against this order, so the invoice bills the balance. */
   payments?: InvoicePaymentLine[]
+  /** Small attribution line at the foot of the page (the Free plan's footer). Omit for none. */
+  madeWith?: string
 }
 
 export async function generateInvoicePdf(data: InvoiceData): Promise<Uint8Array> {
@@ -205,6 +207,9 @@ export async function generateInvoicePdf(data: InvoiceData): Promise<Uint8Array>
     x: 48, y: 40,
     font: fontRegular, size: 10, color: GRAY
   })
+  if (data.madeWith) {
+    page.drawText(data.madeWith, { x: 48, y: 24, font: fontRegular, size: 8, color: GRAY })
+  }
 
   return doc.save()
 }

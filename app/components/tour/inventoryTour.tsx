@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@/lib/brand'
 import type { TourState, Tour } from './HelpTour'
 import { click, move, set, type, wait } from './HelpTour'
 import { Button, Callout, Field, PageHeader, Select, on, str } from './mock'
@@ -102,7 +103,7 @@ export const inventoryTour: Tour = {
     },
     {
       title: 'How much you have, and what you paid',
-      caption: <>Quantity on hand is what&apos;s on the spool: <strong className="text-gray-200">1000 g</strong>. Then enter the total you paid, <strong className="text-gray-200">$15</strong>, and OrderForge divides it for you. Cost per gram fills in as $0.015, with no maths needed.</>,
+      caption: <>Quantity on hand is what&apos;s on the spool: <strong className="text-gray-200">1000 g</strong>. Then enter the total you paid, <strong className="text-gray-200">$15</strong>, and {BRAND_NAME} divides it for you. Cost per gram fills in as $0.015, with no maths needed.</>,
       initial: { ...base, name: 'Generic PLA Filament', hl: '' },
       steps: [
         move('qty'), click({ focus: 'qty' }), type('qty', '1000'),
