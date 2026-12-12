@@ -67,6 +67,11 @@ export async function POST(request: NextRequest) {
       client_reference_id: user.id,
       line_items: [{ price, quantity: 1 }],
       payment_method_collection: 'always',
+      // Cards only. Link and other wallets save a payment method with no card
+      // fingerprint, which would silently skip the one-trial-per-card check in
+      // the webhook (cardFingerprint returns null). Apple/Google Pay still
+      // arrive as cards.
+      payment_method_types: ['card'],
       subscription_data: {
         ...(plan.trialEnd ? { trial_end: plan.trialEnd } : {}),
         ...(plan.trialDays ? { trial_period_days: plan.trialDays } : {}),
