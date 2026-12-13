@@ -72,6 +72,13 @@ export async function POST(request: NextRequest) {
       // the webhook (cardFingerprint returns null). Apple/Google Pay still
       // arrive as cards.
       payment_method_types: ['card'],
+      // Stripe Tax: prices are tax-exclusive and the Pro product carries a tax
+      // code, so tax is added on top wherever a registration exists (and is $0
+      // where none does). The billing address drives the rate; the customer
+      // already exists, so Checkout must be allowed to save it back to them.
+      automatic_tax: { enabled: true },
+      billing_address_collection: 'required',
+      customer_update: { address: 'auto', name: 'auto' },
       subscription_data: {
         ...(plan.trialEnd ? { trial_end: plan.trialEnd } : {}),
         ...(plan.trialDays ? { trial_period_days: plan.trialDays } : {}),
