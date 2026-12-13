@@ -379,6 +379,7 @@ export default function SettingsPage() {
               {connectNotice.status === 'connected' && `${PROVIDER_LABELS[connectNotice.provider]} connected.`}
               {connectNotice.status === 'not_configured' && `${PROVIDER_LABELS[connectNotice.provider]} isn't set up yet — missing API credentials.`}
               {connectNotice.status === 'error' && `Couldn't connect ${PROVIDER_LABELS[connectNotice.provider]}. Try again.`}
+              {connectNotice.status === 'plan_limit' && `The Free plan includes one marketplace connection. Disconnect another shop or upgrade to Pro to connect ${PROVIDER_LABELS[connectNotice.provider]}.`}
               {connectNotice.status === 'sync_error' && `Sync failed for ${PROVIDER_LABELS[connectNotice.provider]}.`}
               {connectNotice.status.startsWith('synced:') && (() => {
                 const [, imported, updated] = connectNotice.status.split(':')
