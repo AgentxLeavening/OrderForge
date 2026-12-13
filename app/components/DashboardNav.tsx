@@ -17,6 +17,7 @@ const ICONS: Record<string, ReactNode> = {
   '/dashboard/inventory': <><path d="M10 3 17 6.5 10 10 3 6.5 10 3Z" /><path d="M3 10 10 13.5 17 10" /><path d="M3 13.5 10 17 17 13.5" /></>,
   '/dashboard/expenses': <><path d="M5 2.5h10v15l-2.5-1.5-2.5 1.5-2.5-1.5L5 17.5v-15Z" /><line x1="8" y1="7" x2="12" y2="7" /><line x1="8" y1="10.5" x2="12" y2="10.5" /></>,
   '/dashboard/reports': <><line x1="4.5" y1="16.5" x2="4.5" y2="10" /><line x1="10" y1="16.5" x2="10" y2="4" /><line x1="15.5" y1="16.5" x2="15.5" y2="8" /></>,
+  '/dashboard/billing': <><rect x="2.5" y="4.5" width="15" height="11" rx="2" /><line x1="2.5" y1="8.5" x2="17.5" y2="8.5" /><line x1="5.5" y1="12.5" x2="8.5" y2="12.5" /></>,
   '/dashboard/settings': <><line x1="3" y1="6" x2="17" y2="6" /><line x1="3" y1="14" x2="17" y2="14" /><circle cx="7" cy="6" r="1.8" fill="currentColor" /><circle cx="13" cy="14" r="1.8" fill="currentColor" /></>,
 }
 
