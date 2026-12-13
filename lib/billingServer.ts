@@ -55,8 +55,11 @@ export type Usage = { orders_this_month: number; clients: number; marketplace_co
 
 export async function getUsage(admin: SupabaseClient, userId: string, now: Date = new Date()): Promise<Usage> {
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString()
+  // Orders the sync, quotes or cron created (imported = true, set by a trigger)
+  // don't count toward the Free cap; only orders the user added by hand do.
   const count = async (table: string, since?: string) => {
     let q = admin.from(table).select('*', { count: 'exact', head: true }).eq('user_id', userId)
+    if (table === 'orders') q = q.eq('imported', false)
     if (since) q = q.gte('created_at', since)
     const { count: n, error } = await q
     if (error) throw new Error(`${table}: ${error.message}`)

@@ -1102,8 +1102,13 @@ Enforcement: orders/clients limits are DB triggers (migration 040) because the
 browser inserts them directly; marketplace limit is in `handleCallback`; card
 checkout is checked in `/api/stripe/checkout`. Tax export, reorder list,
 recurring expenses, receipts and the invoice footer are UI-only gates (the data
-is the user's own, read through RLS). Imported marketplace orders bypass the
-order limit (service role) but still count toward it.
+is the user's own, read through RLS). Orders that arrive outside the user's own
+session (marketplace sync, quote requests, recurring cron) are never refused and,
+since migration 041, no longer count toward the 15-a-month cap: a trigger sets
+`orders.imported` from `auth.uid() is null`, and a signed-in user can neither set
+nor change it (so writing `external_source` by hand does not exempt a manual
+order). The cap limits only orders added by hand; the Free paywall for a busy
+single-shop seller is the Pro features, the 10-client cap and one connection.
 
 ### To go live — nothing below has been done
 1. Create a SEPARATE Stripe account for billing (test mode first). In it: a

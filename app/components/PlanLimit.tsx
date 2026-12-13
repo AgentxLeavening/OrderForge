@@ -56,7 +56,7 @@ export function UsageNote({ kind }: { kind: 'orders' | 'clients' }) {
         {atLimit
           ? `You've used all ${limit} free ${noun}${when}.`
           : `${used} of ${limit} free ${noun} used${when}.`}
-        {kind === 'orders' && ' Orders imported from your shops count too.'}
+        {kind === 'orders' && " Orders imported from your shop don't count."}
       </span>
       {nearLimit && (
         <Link href="/dashboard/billing" className="shrink-0 font-medium underline underline-offset-2">
