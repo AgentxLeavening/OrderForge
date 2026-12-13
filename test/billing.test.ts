@@ -95,6 +95,27 @@ describe('subscriptionColumns', () => {
   })
 })
 
+describe('subscriptionColumns cancellation', () => {
+  const base = {
+    id: 'sub_3',
+    customer: 'cus_3',
+    status: 'trialing',
+    trial_end: 1_800_000_000,
+    livemode: false,
+    items: { data: [{ current_period_end: 1_800_000_000, price: { recurring: { interval: 'month' } } }] },
+  }
+
+  it('treats a cancel_at date as a pending cancellation (flexible billing mode)', () => {
+    const cols = subscriptionColumns({ ...base, cancel_at_period_end: false, cancel_at: 1_800_000_000 })
+    expect(cols.cancel_at_period_end).toBe(true)
+  })
+
+  it('is not cancelling when neither field is set', () => {
+    expect(subscriptionColumns({ ...base, cancel_at_period_end: false, cancel_at: null }).cancel_at_period_end).toBe(false)
+    expect(subscriptionColumns({ ...base, cancel_at_period_end: false }).cancel_at_period_end).toBe(false)
+  })
+})
+
 describe('normalizeEmail', () => {
   it('collapses gmail dots, +tags and the googlemail domain', () => {
     const a = normalizeEmail('Jane.Doe+shop@gmail.com')

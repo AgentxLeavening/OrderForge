@@ -108,6 +108,8 @@ export type StripeSubscriptionLike = {
   customer: string | { id: string }
   status: string
   cancel_at_period_end: boolean
+  /** Flexible billing mode records a cancel-at-period-end as a date here and leaves cancel_at_period_end false. */
+  cancel_at?: number | null
   trial_end: number | null
   livemode: boolean
   items: { data: { current_period_end: number; price: { recurring: { interval: string } | null } }[] }
@@ -126,7 +128,8 @@ export function subscriptionColumns(sub: StripeSubscriptionLike) {
     billing_interval: interval === 'month' || interval === 'year' ? interval : null,
     trial_ends_at: iso(sub.trial_end),
     current_period_end: iso(item?.current_period_end),
-    cancel_at_period_end: sub.cancel_at_period_end,
+    // A scheduled cancellation shows as cancel_at in flexible billing mode, so count either.
+    cancel_at_period_end: sub.cancel_at_period_end || sub.cancel_at != null,
     livemode: sub.livemode,
     updated_at: new Date().toISOString(),
   }
