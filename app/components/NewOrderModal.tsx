@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import ProductCard from '@/app/components/ProductCard'
+import { PlanLimitError, UsageNote } from '@/app/components/PlanLimit'
+import { usePlan } from '@/app/components/PlanProvider'
 
 type ClientOption = {
   id: string
@@ -66,6 +68,7 @@ export default function NewOrderModal({ userId, onClose, onCreated }: Props) {
   const [hourlyRate, setHourlyRate] = useState(0)
   const [feePct, setFeePct] = useState(0)
   const [loading, setLoading] = useState(false)
+  const { refresh: refreshPlan } = usePlan()
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -275,6 +278,7 @@ export default function NewOrderModal({ userId, onClose, onCreated }: Props) {
       }
     }
 
+    void refreshPlan()
     onCreated()
     onClose()
   }
@@ -288,11 +292,8 @@ export default function NewOrderModal({ userId, onClose, onCreated }: Props) {
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-2">
-        {error && (
-          <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-lg mb-4 text-sm">
-            {error}
-          </div>
-        )}
+        <UsageNote kind="orders" />
+        {error && <PlanLimitError message={error} />}
 
         <div className="space-y-4">
           <div>

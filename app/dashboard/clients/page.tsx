@@ -3,6 +3,8 @@
 import { useEffect, useState, useCallback } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
+import { PlanLimitError, UsageNote } from '@/app/components/PlanLimit'
+import { usePlan } from '@/app/components/PlanProvider'
 import Link from 'next/link'
 import { amountDue, isOwed, summarizePayments, type BillableLine, type PaymentRecord } from '@/lib/payments'
 
@@ -26,6 +28,7 @@ const PLATFORM_LABELS: Record<string, string> = {
 
 export default function ClientsPage() {
   const router = useRouter()
+  const { refresh: refreshPlan } = usePlan()
   const [clients, setClients] = useState<Client[]>([])
   const [owedByClient, setOwedByClient] = useState<Record<string, number>>({})
   const [loading, setLoading] = useState(true)
@@ -122,6 +125,7 @@ export default function ClientsPage() {
       setSaving(false)
     } else {
       await fetchClients(userId)
+      void refreshPlan()
       setShowModal(false)
       setName('')
       setEmail('')
@@ -233,11 +237,8 @@ export default function ClientsPage() {
               <button onClick={() => setShowModal(false)} className="text-gray-500 hover:text-white text-2xl leading-none">×</button>
             </div>
 
-            {error && (
-              <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-lg mb-4 text-sm">
-                {error}
-              </div>
-            )}
+            <UsageNote kind="clients" />
+            {error && <PlanLimitError message={error} />}
 
             <div className="space-y-4">
               <div>
