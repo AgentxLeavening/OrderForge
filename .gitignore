@@ -41,3 +41,5 @@ yarn-error.log*
 next-env.d.ts
 
 certificates
+# full-size original photos (web copies live in public/landing)
+/assets/
