@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 // addresses, emails, or real names are ever imported, this page and the account
 // deletion handler (app/api/integrations/ebay/deletion/route.ts) must both change.
 const CONTACT_EMAIL = 'leavy.tyler@gmail.com'
-const LAST_UPDATED = '9 September 2026'
+const LAST_UPDATED = '15 December 2026'
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -62,7 +62,9 @@ export default function PrivacyPage() {
             </li>
             <li>
               <span className="text-gray-300">Your business records</span> — orders,
-              customers you enter, line items, products, inventory, and invoices.
+              customers you enter, line items, products, inventory, invoices, payments,
+              time entries, and expenses — including any receipt photos you upload, which
+              are stored privately and only viewable by you.
             </li>
           </ul>
         </Section>
@@ -179,6 +181,13 @@ export default function PrivacyPage() {
             and shop. These cannot be turned back into the original details and are kept
             even if you delete your account, so that a deleted account cannot be used to
             start another trial.
+          </p>
+          <p>
+            When you subscribe, Stripe also asks for your billing address so the correct
+            sales tax can be calculated. Stripe holds that address; our records of your
+            subscription contain only its status and renewal dates. If you connect your own
+            Stripe account to take card payments from your customers, those payments are
+            processed by Stripe and paid to your account — we never see card numbers.
           </p>
         </Section>
 
