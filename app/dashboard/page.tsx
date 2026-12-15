@@ -120,9 +120,11 @@ export default function DashboardPage() {
   // Which archive sections (Complete / Cancelled) are open. Both start shut —
   // the point of moving them off the board is not having to look at them.
   const [openArchive, setOpenArchive] = useState<Set<string>>(new Set())
-  // Select mode: cards get checkboxes, clicking a card toggles it instead of
-  // opening the order, and dragging is off (so a click can't become a move).
-  const [selectMode, setSelectMode] = useState(false)
+  // Select mode is per column: the column whose Select button was pressed gets
+  // checkboxes, and clicking one of its cards toggles it instead of opening the
+  // order. Dragging is off meanwhile (so a click can't become a move).
+  const [selectCol, setSelectCol] = useState<string | null>(null)
+  const selectMode = selectCol !== null
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
 
   const fetchOrders = useCallback(async (userId: string, clientList: ClientOption[]) => {
@@ -681,7 +683,13 @@ export default function DashboardPage() {
   }
 
   const exitSelectMode = () => {
-    setSelectMode(false)
+    setSelectCol(null)
+    setSelectedIds(new Set())
+  }
+
+  // Start selecting in one column; switching columns drops the old picks.
+  const startSelectIn = (colKey: string) => {
+    setSelectCol(colKey)
     setSelectedIds(new Set())
   }
 
@@ -717,21 +725,22 @@ export default function DashboardPage() {
       : (order.clients && (order.clients as { name?: string }).name) || ''
     const clientIdLocal = order.client_id || ''
     const isExpanded = expandedOrders.has(order.id)
+    const canSelect = selectCol === order.status
 
     return (
       <Draggable key={order.id} draggableId={order.id} index={index} isDragDisabled={selectMode}>
         {(provided, snapshot) => (
           <div
-            onClick={() => (selectMode ? toggleSelected(order.id) : router.push(`/dashboard/orders/${order.id}`))}
+            onClick={() => (canSelect ? toggleSelected(order.id) : router.push(`/dashboard/orders/${order.id}`))}
             ref={provided.innerRef}
             {...provided.draggableProps}
             {...provided.dragHandleProps}
-            className={`bg-gray-800 border rounded-xl transition ${selectMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${
+            className={`bg-gray-800 border rounded-xl transition ${canSelect ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${
               isExpanded ? 'p-4' : 'px-3 py-2.5'
             } ${
               snapshot.isDragging
                 ? 'border-indigo-500 shadow-lg shadow-indigo-500/20 rotate-1'
-                : selectMode && selectedIds.has(order.id)
+                : canSelect && selectedIds.has(order.id)
                   ? 'border-indigo-500 bg-indigo-500/10'
                   : 'border-gray-700 hover:border-indigo-500'
             }`}
@@ -739,7 +748,7 @@ export default function DashboardPage() {
             {/* Always-visible row: at-a-glance identity, plus the
                 expander. Collapsed, this is the whole card. */}
             <div className="flex items-center gap-2">
-              {selectMode && (
+              {canSelect && (
                 <input
                   type="checkbox"
                   checked={selectedIds.has(order.id)}
@@ -842,14 +851,29 @@ export default function DashboardPage() {
               {/* Column Header */}
               <div className="flex items-center justify-between gap-1 mb-4">
                 <h2 className="text-white font-semibold truncate">{col.label}</h2>
-                {selectMode && colOrderIds.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => toggleSelectGroup(colOrderIds)}
-                    className="text-xs text-indigo-300 hover:text-indigo-200 cursor-pointer shrink-0"
-                  >
-                    {colOrderIds.every(id => selectedIds.has(id)) ? 'Unselect all' : 'Select all'}
-                  </button>
+                {colOrderIds.length > 0 && (
+                  selectCol === col.key ? (
+                    <span className="flex items-center gap-2 shrink-0 text-xs">
+                      <button
+                        type="button"
+                        onClick={() => toggleSelectGroup(colOrderIds)}
+                        className="text-indigo-300 hover:text-indigo-200 cursor-pointer"
+                      >
+                        {colOrderIds.every(id => selectedIds.has(id)) ? 'Unselect all' : 'Select all'}
+                      </button>
+                      <button type="button" onClick={exitSelectMode} className="text-gray-400 hover:text-white cursor-pointer">
+                        Done
+                      </button>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => startSelectIn(col.key)}
+                      className="text-xs text-gray-400 hover:text-white cursor-pointer shrink-0"
+                    >
+                      Select
+                    </button>
+                  )
                 )}
                 {colOrderIds.length > 0 && (
                   <button
@@ -950,14 +974,29 @@ export default function DashboardPage() {
                 </span>
               </button>
 
-              {selectMode && isOpen && colOrders.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => toggleSelectGroup(colOrders.map(o => o.id))}
-                  className="mt-3 text-xs text-indigo-300 hover:text-indigo-200 cursor-pointer"
-                >
-                  {colOrders.every(o => selectedIds.has(o.id)) ? `Unselect all ${col.label}` : `Select all ${col.label}`}
-                </button>
+              {isOpen && colOrders.length > 0 && (
+                selectCol === col.key ? (
+                  <div className="mt-3 flex items-center gap-3 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => toggleSelectGroup(colOrders.map(o => o.id))}
+                      className="text-indigo-300 hover:text-indigo-200 cursor-pointer"
+                    >
+                      {colOrders.every(o => selectedIds.has(o.id)) ? 'Unselect all' : 'Select all'}
+                    </button>
+                    <button type="button" onClick={exitSelectMode} className="text-gray-400 hover:text-white cursor-pointer">
+                      Done
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => startSelectIn(col.key)}
+                    className="mt-3 text-xs text-gray-400 hover:text-white cursor-pointer"
+                  >
+                    Select
+                  </button>
+                )
               )}
 
               {/* Stays a Droppable even while collapsed, so an order can still
@@ -1025,19 +1064,6 @@ export default function DashboardPage() {
             </select>
 
             <HelpButton onClick={() => setShowHelp(true)} />
-
-            <button
-              type="button"
-              onClick={() => (selectMode ? exitSelectMode() : setSelectMode(true))}
-              aria-pressed={selectMode}
-              className={`border text-sm font-medium px-4 py-2.5 rounded-lg transition cursor-pointer ${
-                selectMode
-                  ? 'bg-indigo-500/20 border-indigo-500 text-indigo-200'
-                  : 'bg-gray-900 border-gray-800 text-gray-300 hover:text-white hover:border-gray-700'
-              }`}
-            >
-              {selectMode ? 'Done selecting' : 'Select'}
-            </button>
 
             <button
               onClick={() => setShowModal(true)}
