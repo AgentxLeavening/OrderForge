@@ -17,8 +17,8 @@ export const metadata: Metadata = {
 // lib/integrations/*.ts store nothing more than a buyer display name — if buyer
 // addresses, emails, or real names are ever imported, this page and the account
 // deletion handler (app/api/integrations/ebay/deletion/route.ts) must both change.
-const CONTACT_EMAIL = 'leavy.tyler@gmail.com'
-const LAST_UPDATED = '15 December 2026'
+const CONTACT_EMAIL = 'support@whittli.com'
+const LAST_UPDATED = '16 December 2026'
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
