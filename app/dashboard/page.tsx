@@ -8,6 +8,7 @@ import OrderTypeIcon from '@/app/components/OrderTypeIcon'
 import HelpTour, { HelpButton } from '@/app/components/tour/HelpTour'
 import { dashboardTour } from '@/app/components/tour/dashboardTour'
 import DashboardWidget from '@/app/components/DashboardWidget'
+import BulkOrderBar from '@/app/components/BulkOrderBar'
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd'
 import { isLowStock, unitShort } from '@/lib/inventory'
 import { computeOrderEconomics, costState } from '@/lib/pricing'
@@ -119,6 +120,12 @@ export default function DashboardPage() {
   // Which archive sections (Complete / Cancelled) are open. Both start shut —
   // the point of moving them off the board is not having to look at them.
   const [openArchive, setOpenArchive] = useState<Set<string>>(new Set())
+  // Select mode is per column: the column whose Select button was pressed gets
+  // checkboxes, and clicking one of its cards toggles it instead of opening the
+  // order. Dragging is off meanwhile (so a click can't become a move).
+  const [selectCol, setSelectCol] = useState<string | null>(null)
+  const selectMode = selectCol !== null
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
 
   const fetchOrders = useCallback(async (userId: string, clientList: ClientOption[]) => {
     const { data } = await supabase
@@ -342,6 +349,10 @@ export default function DashboardPage() {
 
     return matchesClient && matchesStatus && matchesSearch
   })
+
+  // Only orders currently shown can be acted on, so a search or filter change
+  // can never leave a hidden order quietly inside a bulk delete.
+  const selectedOrders = filteredOrders.filter(o => selectedIds.has(o.id))
 
   const activeOrders = filteredOrders.filter(o => o.status !== 'complete' && o.status !== 'cancelled').length
   const clientCount = new Set(filteredOrders.map(order => order.client_id).filter(Boolean)).size
@@ -649,6 +660,39 @@ export default function DashboardPage() {
     })
   }
 
+  const toggleSelected = (orderId: string) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev)
+      if (next.has(orderId)) next.delete(orderId)
+      else next.add(orderId)
+      return next
+    })
+  }
+
+  // Select (or, if all are already selected, unselect) a whole group at once.
+  const toggleSelectGroup = (orderIds: string[]) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev)
+      const all = orderIds.length > 0 && orderIds.every(id => next.has(id))
+      for (const id of orderIds) {
+        if (all) next.delete(id)
+        else next.add(id)
+      }
+      return next
+    })
+  }
+
+  const exitSelectMode = () => {
+    setSelectCol(null)
+    setSelectedIds(new Set())
+  }
+
+  // Start selecting in one column; switching columns drops the old picks.
+  const startSelectIn = (colKey: string) => {
+    setSelectCol(colKey)
+    setSelectedIds(new Set())
+  }
+
   const toggleArchiveSection = (statusKey: string) => {
     setOpenArchive(prev => {
       const next = new Set(prev)
@@ -681,26 +725,39 @@ export default function DashboardPage() {
       : (order.clients && (order.clients as { name?: string }).name) || ''
     const clientIdLocal = order.client_id || ''
     const isExpanded = expandedOrders.has(order.id)
+    const canSelect = selectCol === order.status
 
     return (
-      <Draggable key={order.id} draggableId={order.id} index={index}>
+      <Draggable key={order.id} draggableId={order.id} index={index} isDragDisabled={selectMode}>
         {(provided, snapshot) => (
           <div
-            onClick={() => router.push(`/dashboard/orders/${order.id}`)}
+            onClick={() => (canSelect ? toggleSelected(order.id) : router.push(`/dashboard/orders/${order.id}`))}
             ref={provided.innerRef}
             {...provided.draggableProps}
             {...provided.dragHandleProps}
-            className={`bg-gray-800 border rounded-xl transition cursor-grab active:cursor-grabbing ${
+            className={`bg-gray-800 border rounded-xl transition ${canSelect ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${
               isExpanded ? 'p-4' : 'px-3 py-2.5'
             } ${
               snapshot.isDragging
                 ? 'border-indigo-500 shadow-lg shadow-indigo-500/20 rotate-1'
-                : 'border-gray-700 hover:border-indigo-500'
+                : canSelect && selectedIds.has(order.id)
+                  ? 'border-indigo-500 bg-indigo-500/10'
+                  : 'border-gray-700 hover:border-indigo-500'
             }`}
           >
             {/* Always-visible row: at-a-glance identity, plus the
                 expander. Collapsed, this is the whole card. */}
             <div className="flex items-center gap-2">
+              {canSelect && (
+                <input
+                  type="checkbox"
+                  checked={selectedIds.has(order.id)}
+                  onChange={() => toggleSelected(order.id)}
+                  onClick={e => e.stopPropagation()}
+                  aria-label={`Select ${order.order_number}`}
+                  className="shrink-0 w-4 h-4 accent-indigo-500 cursor-pointer"
+                />
+              )}
               <OrderTypeIcon type={order.type} className="text-base shrink-0" />
 
               <div className="min-w-0 flex-1">
@@ -792,7 +849,7 @@ export default function DashboardPage() {
             // impossible to use once a long column (Shipped) sets the height.
             <div key={col.key} className="bg-gray-900 border border-gray-800 rounded-2xl p-4 flex flex-col">
               {/* Column Header */}
-              <div className="flex items-center justify-between gap-1 mb-4">
+              <div className="flex items-center justify-between gap-1 mb-1">
                 <h2 className="text-white font-semibold truncate">{col.label}</h2>
                 {colOrderIds.length > 0 && (
                   <button
@@ -833,6 +890,33 @@ export default function DashboardPage() {
                   {colOrders.length}
                 </span>
               </div>
+
+              {colOrderIds.length > 0 && (
+                <div className="flex items-center gap-3 text-xs mb-3">
+                  {selectCol === col.key ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => toggleSelectGroup(colOrderIds)}
+                        className="text-indigo-300 hover:text-indigo-200 cursor-pointer"
+                      >
+                        {colOrderIds.every(id => selectedIds.has(id)) ? 'Unselect all' : 'Select all'}
+                      </button>
+                      <button type="button" onClick={exitSelectMode} className="text-gray-400 hover:text-white cursor-pointer">
+                        Done
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => startSelectIn(col.key)}
+                      className="text-gray-400 hover:text-white cursor-pointer"
+                    >
+                      Select
+                    </button>
+                  )}
+                </div>
+              )}
 
               {/* Droppable Column */}
               <Droppable droppableId={col.key}>
@@ -892,6 +976,31 @@ export default function DashboardPage() {
                   {isOpen ? 'Hide' : colOrders.length === 1 ? 'Show 1 order' : `Show ${colOrders.length} orders`}
                 </span>
               </button>
+
+              {isOpen && colOrders.length > 0 && (
+                selectCol === col.key ? (
+                  <div className="mt-3 flex items-center gap-3 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => toggleSelectGroup(colOrders.map(o => o.id))}
+                      className="text-indigo-300 hover:text-indigo-200 cursor-pointer"
+                    >
+                      {colOrders.every(o => selectedIds.has(o.id)) ? 'Unselect all' : 'Select all'}
+                    </button>
+                    <button type="button" onClick={exitSelectMode} className="text-gray-400 hover:text-white cursor-pointer">
+                      Done
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => startSelectIn(col.key)}
+                    className="mt-3 text-xs text-gray-400 hover:text-white cursor-pointer"
+                  >
+                    Select
+                  </button>
+                )
+              )}
 
               {/* Stays a Droppable even while collapsed, so an order can still
                   be dragged in — the strip under the header is the target, and
@@ -1096,6 +1205,14 @@ export default function DashboardPage() {
           </Droppable>
         </DragDropContext>
       </main>
+
+      {selectMode && selectedOrders.length > 0 && (
+        <BulkOrderBar
+          selected={selectedOrders}
+          onClear={() => setSelectedIds(new Set())}
+          onChanged={() => { if (profile) fetchOrders(profile.id, clients) }}
+        />
+      )}
 
       {showHelp && <HelpTour tour={dashboardTour} onClose={() => setShowHelp(false)} />}
 
