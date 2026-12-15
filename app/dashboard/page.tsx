@@ -849,32 +849,8 @@ export default function DashboardPage() {
             // impossible to use once a long column (Shipped) sets the height.
             <div key={col.key} className="bg-gray-900 border border-gray-800 rounded-2xl p-4 flex flex-col">
               {/* Column Header */}
-              <div className="flex items-center justify-between gap-1 mb-4">
+              <div className="flex items-center justify-between gap-1 mb-1">
                 <h2 className="text-white font-semibold truncate">{col.label}</h2>
-                {colOrderIds.length > 0 && (
-                  selectCol === col.key ? (
-                    <span className="flex items-center gap-2 shrink-0 text-xs">
-                      <button
-                        type="button"
-                        onClick={() => toggleSelectGroup(colOrderIds)}
-                        className="text-indigo-300 hover:text-indigo-200 cursor-pointer"
-                      >
-                        {colOrderIds.every(id => selectedIds.has(id)) ? 'Unselect all' : 'Select all'}
-                      </button>
-                      <button type="button" onClick={exitSelectMode} className="text-gray-400 hover:text-white cursor-pointer">
-                        Done
-                      </button>
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => startSelectIn(col.key)}
-                      className="text-xs text-gray-400 hover:text-white cursor-pointer shrink-0"
-                    >
-                      Select
-                    </button>
-                  )
-                )}
                 {colOrderIds.length > 0 && (
                   <button
                     type="button"
@@ -914,6 +890,33 @@ export default function DashboardPage() {
                   {colOrders.length}
                 </span>
               </div>
+
+              {colOrderIds.length > 0 && (
+                <div className="flex items-center gap-3 text-xs mb-3">
+                  {selectCol === col.key ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => toggleSelectGroup(colOrderIds)}
+                        className="text-indigo-300 hover:text-indigo-200 cursor-pointer"
+                      >
+                        {colOrderIds.every(id => selectedIds.has(id)) ? 'Unselect all' : 'Select all'}
+                      </button>
+                      <button type="button" onClick={exitSelectMode} className="text-gray-400 hover:text-white cursor-pointer">
+                        Done
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => startSelectIn(col.key)}
+                      className="text-gray-400 hover:text-white cursor-pointer"
+                    >
+                      Select
+                    </button>
+                  )}
+                </div>
+              )}
 
               {/* Droppable Column */}
               <Droppable droppableId={col.key}>
