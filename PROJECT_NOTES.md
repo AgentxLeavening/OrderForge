@@ -75,7 +75,7 @@ The Supabase DB is remote and shared across machines — no seeding needed.
 
 ## Current state (as of this session)
 Live and deployed:
-- Deployed to Vercel: **https://orderforge-eight.vercel.app** (auto-redeploys on push/merge
+- Deployed to Vercel: **https://www.whittli.com** (was orderforge-eight.vercel.app before the Whittli rename, Dec 2026) (auto-redeploys on push/merge
   to `main`).
 - On `main`: everything through PR #10 — cancelled order status + shared restock RPC, forgot/
   reset password, auth architecture (cookie-based sessions), Etsy/Shopify/eBay/TikTok/Facebook
@@ -418,7 +418,7 @@ Steps, in order:
    `EBAY_CLIENT_SECRET` / `EBAY_REDIRECT_URI` set and `EBAY_ENV` cleared.
    The RuName is an identifier — NOT the callback URL, which goes in that
    RuName's "Accepted URL" field in the portal, pointing at
-   `https://orderforge-eight.vercel.app/api/integrations/ebay/callback`.
+   `https://www.whittli.com/api/integrations/ebay/callback`.
    `.env.local` deliberately stays on Sandbox for local dev.
    Took three attempts; see the gotchas above — each var was wrong in turn
    (`EBAY_CLIENT_ID` still Sandbox, then no production RuName existed at
@@ -503,7 +503,7 @@ in step — it is a description of what we actually do, not boilerplate.
 for App Store distribution, not optional. All three share one endpoint and
 are told apart by the `x-shopify-topic` header, so the Partner Dashboard can
 point all three URLs at
-`https://orderforge-eight.vercel.app/api/integrations/shopify/compliance`.
+`https://www.whittli.com/api/integrations/shopify/compliance`.
 Differences from eBay's equivalent that are easy to get wrong:
 - Verification is **HMAC-SHA256 over the raw body with the app client
   secret** (`SHOPIFY_CLIENT_SECRET`), not public-key crypto. Same raw-body
@@ -992,7 +992,7 @@ full sale price. Migration 037, logic in `lib/pricing.ts`
 `app/api/integrations/etsy/webhook/route.ts`, verification in
 `lib/integrations/etsyWebhooks.ts` (tests: `test/etsyWebhooks.test.ts`).
 Subscribe all four topics in Etsy's Webhook Portal to
-`https://orderforge-eight.vercel.app/api/integrations/etsy/webhook` and put
+`https://www.whittli.com/api/integrations/etsy/webhook` and put
 the portal's signing secret (`whsec_...`) in Vercel as `ETSY_WEBHOOK_SECRET`.
 Unset secret = every delivery gets a 500 (fails closed, Etsy retries).
 

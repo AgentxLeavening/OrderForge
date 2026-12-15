@@ -14,7 +14,7 @@ import { verifyEbayNotification } from '@/lib/integrations/ebayNotifications'
 // Portal (Application → your app → Alerts & Notifications →
 // "Marketplace Account Deletion") enter:
 //   - Notification endpoint: EBAY_DELETION_ENDPOINT_URL below, exactly
-//     (e.g. https://orderforge-eight.vercel.app/api/integrations/ebay/deletion)
+//     (e.g. https://www.whittli.com/api/integrations/ebay/deletion)
 //   - Verification token: EBAY_DELETION_VERIFICATION_TOKEN below (32-80
 //     chars, alphanumeric + `_`/`-`; generate one, don't reuse a real secret)
 // eBay GETs this route with `challenge_code` the moment you click Save in
