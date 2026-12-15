@@ -7,7 +7,7 @@ name: Scheduled marketplace sync
 #
 # Requires two repository secrets:
 #   CRON_SECRET  — must match the CRON_SECRET env var on Vercel
-#   APP_URL      — e.g. https://orderforge-eight.vercel.app
+#   APP_URL      — e.g. https://www.whittli.com
 #
 # If you move to Vercel Pro, this can be replaced by a vercel.json cron entry
 # hitting the same route; the app-side code doesn't change.

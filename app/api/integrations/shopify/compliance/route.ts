@@ -10,7 +10,7 @@ import { verifyShopifyWebhook } from '@/lib/integrations/shopifyWebhooks'
 // All three topics share this one endpoint and are told apart by the
 // `x-shopify-topic` header, so the Partner Dashboard can point all three
 // mandatory URLs here:
-//   https://orderforge-eight.vercel.app/api/integrations/shopify/compliance
+//   https://www.whittli.com/api/integrations/shopify/compliance
 //
 // Shopify's rules, which differ from eBay's in ways worth not guessing at:
 //   - an invalid HMAC must return **401** (eBay's equivalent wants 412)

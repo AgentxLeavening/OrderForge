@@ -8,7 +8,7 @@ import type { NormalizedOrder } from '@/lib/integrations/types'
 // Etsy order webhooks: order.paid, order.canceled, order.shipped,
 // order.delivered. Subscribed in Etsy's Webhook Portal (app dashboard), all
 // four topics pointing at:
-//   https://orderforge-eight.vercel.app/api/integrations/etsy/webhook
+//   https://www.whittli.com/api/integrations/etsy/webhook
 //
 // A webhook is treated as "sync this one order now", never as data to write
 // directly. The payload only names the receipt; the receipt is re-fetched from
