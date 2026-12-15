@@ -230,9 +230,14 @@ export default function LandingPage() {
           <span className="text-gray-600 text-xs text-center">
             Photos: Vlada Karpovich, Jakub Zerdzicki, M Kamran Arvi, Dilara Haziroglu, cottonbro studio, Lantip — via Pexels
           </span>
-          <Link href="/privacy" className="hover:text-gray-300">
-            Privacy Policy
-          </Link>
+          <span className="flex items-center gap-4">
+            <Link href="/terms" className="hover:text-gray-300">
+              Terms
+            </Link>
+            <Link href="/privacy" className="hover:text-gray-300">
+              Privacy Policy
+            </Link>
+          </span>
         </div>
       </footer>
     </div>
