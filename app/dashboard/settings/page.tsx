@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabase'
 import { normalizeVenmoUsername } from '@/lib/venmo'
 import { normalizePaypalMeName } from '@/lib/paypal'
 import StripeConnection from '@/app/components/StripeConnection'
-import { CARD_PAYMENTS_ENABLED } from '@/lib/features'
+import { CARD_PAYMENTS_ENABLED, isProviderPaused } from '@/lib/features'
 
 type ProviderId = 'etsy' | 'ebay' | 'shopify' | 'tiktok' | 'facebook'
 
@@ -380,6 +380,7 @@ export default function SettingsPage() {
               {connectNotice.status === 'connected' && `${PROVIDER_LABELS[connectNotice.provider]} connected.`}
               {connectNotice.status === 'not_configured' && `${PROVIDER_LABELS[connectNotice.provider]} isn't set up yet — missing API credentials.`}
               {connectNotice.status === 'error' && `Couldn't connect ${PROVIDER_LABELS[connectNotice.provider]}. Try again.`}
+              {connectNotice.status === 'paused' && `${PROVIDER_LABELS[connectNotice.provider]} is temporarily unavailable.`}
               {connectNotice.status === 'plan_limit' && `The Free plan includes one marketplace connection. Disconnect another shop or upgrade to Pro to connect ${PROVIDER_LABELS[connectNotice.provider]}.`}
               {connectNotice.status === 'sync_error' && `Sync failed for ${PROVIDER_LABELS[connectNotice.provider]}.`}
               {connectNotice.status.startsWith('synced:') && (() => {
@@ -398,6 +399,26 @@ export default function SettingsPage() {
               {VISIBLE_PROVIDERS.map(provider => {
                 const conn = connections.find(c => c.provider === provider)
                 const isShopify = provider === 'shopify'
+
+                // A paused marketplace (see lib/features.ts) can't connect or
+                // sync, so say so instead of offering buttons that only fail.
+                if (isProviderPaused(provider)) {
+                  return (
+                    <div key={provider} className="flex items-center justify-between bg-gray-800 rounded-lg px-4 py-3">
+                      <div>
+                        <span className="text-white font-medium">{PROVIDER_LABELS[provider]}</span>
+                        <p className="text-gray-500 text-xs mt-0.5">
+                          Temporarily unavailable — we&apos;re working on restoring it. Orders already imported are safe.
+                        </p>
+                      </div>
+                      {conn && (
+                        <button onClick={() => disconnect(provider)} className="text-sm text-red-500 hover:text-red-400 px-2">
+                          Disconnect
+                        </button>
+                      )}
+                    </div>
+                  )
+                }
 
                 // Shopify has no single global authorize URL — it needs a
                 // shop domain up front, so its "not connected" row gets an
