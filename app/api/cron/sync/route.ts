@@ -1,4 +1,5 @@
 import crypto from 'crypto'
+import { isProviderPaused } from '@/lib/features'
 import { NextResponse, type NextRequest } from 'next/server'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { syncProviderOrders } from '@/lib/integrations/sync'
@@ -48,6 +49,10 @@ export async function POST(request: NextRequest) {
   const results: Array<Record<string, unknown>> = []
 
   for (const providerId of providerIds) {
+    if (isProviderPaused(providerId)) {
+      results.push({ provider: providerId, skipped: 'paused' })
+      continue
+    }
     const provider = getSyncableProvider(providerId)
     if (!provider) {
       results.push({ provider: providerId, skipped: 'not a syncable provider' })

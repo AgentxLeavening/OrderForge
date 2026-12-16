@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { isProviderPaused } from '@/lib/features'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { generatePkcePair, generateState } from './pkce'
@@ -28,6 +29,9 @@ async function requireUser() {
 // domain up front (?shop=<store>.myshopify.com on this route, from a text
 // input on the Settings page) — every other provider ignores it.
 export async function handleConnect(provider: MarketplaceProvider, request: NextRequest) {
+  if (isProviderPaused(provider.id)) {
+    return NextResponse.redirect(new URL(`/dashboard/settings?${provider.id}=paused`, appUrl()))
+  }
   const user = await requireUser()
   if (!user) return NextResponse.redirect(new URL('/login', appUrl()))
 
@@ -120,6 +124,9 @@ export async function handleCallback(provider: MarketplaceProvider, request: Nex
 
 // POST /api/integrations/<provider>/sync — pull new orders now.
 export async function handleSync(provider: MarketplaceProvider) {
+  if (isProviderPaused(provider.id)) {
+    return NextResponse.json({ error: `${provider.label} syncing is paused for now.` }, { status: 503 })
+  }
   const user = await requireUser()
   if (!user) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
 
