@@ -185,9 +185,7 @@ export default function PrivacyPage() {
           <p>
             When you subscribe, Stripe also asks for your billing address so the correct
             sales tax can be calculated. Stripe holds that address; our records of your
-            subscription contain only its status and renewal dates. If you connect your own
-            Stripe account to take card payments from your customers, those payments are
-            processed by Stripe and paid to your account — we never see card numbers.
+            subscription contain only its status and renewal dates.
           </p>
         </Section>
 

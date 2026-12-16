@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { stripeClient, stripeConfigured, toStripeAmount } from '@/lib/stripe'
+import { CARD_PAYMENTS_ENABLED } from '@/lib/features'
 import { canRespond, type QuoteSnapshot, type QuoteStatus } from '@/lib/quotes'
 import { can, getPlanForUser } from '@/lib/entitlements'
 
@@ -16,6 +17,9 @@ import { can, getPlanForUser } from '@/lib/entitlements'
 // connected account (`stripeAccount`), so the money goes to them and never
 // through OrderForge.
 export async function POST(request: NextRequest) {
+  if (!CARD_PAYMENTS_ENABLED) {
+    return NextResponse.json({ error: 'Card payments are not available yet.' }, { status: 404 })
+  }
   if (!stripeConfigured()) {
     return NextResponse.json({ error: 'Card payments are not set up on this deployment.' }, { status: 503 })
   }

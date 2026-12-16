@@ -124,9 +124,9 @@ export default function TermsPage() {
           </p>
         </Section>
 
-        <Section title="Marketplace and payment connections">
+        <Section title="Marketplace connections">
           <p>
-            You can connect Etsy, eBay, Shopify or Stripe accounts. Those are separate
+            You can connect Etsy, eBay or Shopify accounts. Those are separate
             services with their own terms, and you must follow them. {BRAND_NAME} is not
             affiliated with or endorsed by those companies. We are not responsible for
             changes, outages or limits on their side that affect syncing.

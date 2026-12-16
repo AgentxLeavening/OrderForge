@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { readAccountStatus, stripeConfigured, stripeTestMode } from '@/lib/stripe'
+import { CARD_PAYMENTS_ENABLED } from '@/lib/features'
 
 // POST /api/stripe/status — ask Stripe for this seller's current account state
 // and save it.
@@ -13,6 +14,9 @@ import { readAccountStatus, stripeConfigured, stripeTestMode } from '@/lib/strip
 // manual pull for that case and a one-click way to tell whether the account or
 // the webhook is the problem.
 export async function POST() {
+  if (!CARD_PAYMENTS_ENABLED) {
+    return NextResponse.json({ error: 'Card payments are not available yet.' }, { status: 404 })
+  }
   if (!stripeConfigured()) {
     return NextResponse.json({ error: 'Stripe is not set up on this deployment yet.' }, { status: 503 })
   }

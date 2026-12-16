@@ -6,6 +6,7 @@ import { normalizeVenmoUsername, venmoPayUrl } from '@/lib/venmo'
 import { normalizePaypalMeName, paypalPayUrl } from '@/lib/paypal'
 import QuoteResponse from './QuoteResponse'
 import PayByCard from './PayByCard'
+import { CARD_PAYMENTS_ENABLED } from '@/lib/features'
 
 export const metadata: Metadata = {
   title: 'Your quote',
@@ -50,7 +51,7 @@ export default async function QuotePage({ params }: { params: Promise<{ token: s
     .select('charges_enabled')
     .eq('user_id', quote.user_id)
     .maybeSingle()
-  const cardEnabled = !!stripeAccount?.charges_enabled
+  const cardEnabled = CARD_PAYMENTS_ENABLED && !!stripeAccount?.charges_enabled
 
   // First open marks it seen, so the seller can tell "not looked at yet" from
   // "read and ignored" — the question a quote actually raises.

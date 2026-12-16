@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { stripeClient, stripeConfigured, stripeTestMode, v2CardPaymentsActive, v2RequestOptions } from '@/lib/stripe'
+import { CARD_PAYMENTS_ENABLED } from '@/lib/features'
 
 // POST /api/stripe/connect — start or resume Stripe onboarding for the signed-in
 // seller, returning the hosted onboarding URL to send them to.
@@ -10,6 +11,9 @@ import { stripeClient, stripeConfigured, stripeTestMode, v2CardPaymentsActive, v
 // id the browser could supply is an account id the browser could point at
 // someone else's Stripe account.
 export async function POST() {
+  if (!CARD_PAYMENTS_ENABLED) {
+    return NextResponse.json({ error: 'Card payments are not available yet.' }, { status: 404 })
+  }
   if (!stripeConfigured()) {
     return NextResponse.json({ error: 'Stripe is not set up on this deployment yet.' }, { status: 503 })
   }
