@@ -8,7 +8,9 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
       <DashboardNav />
       {/* min-w-0 lets wide content (the kanban board) scroll inside its own
           area instead of stretching the page past the sidebar. */}
-      <div className="flex-1 min-w-0">{children}</div>
+      {/* On phones, room for the fixed top bar (h-12) and tab bar (h-16 plus
+          the home-indicator inset) so neither covers the page. */}
+      <div className="flex-1 min-w-0 pt-12 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pt-0 md:pb-0">{children}</div>
     </div>
     </PlanProvider>
   )

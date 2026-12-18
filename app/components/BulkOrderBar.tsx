@@ -128,7 +128,7 @@ export default function BulkOrderBar({
       <div
         role="region"
         aria-label="Bulk actions"
-        className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-3xl bg-gray-900 border border-indigo-500/40 shadow-xl shadow-black/40 rounded-2xl px-4 py-3 flex flex-wrap items-center gap-3"
+        className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-3xl bg-gray-900 border border-indigo-500/40 shadow-xl shadow-black/40 rounded-2xl px-4 py-3 flex flex-wrap items-center gap-3"
       >
         <p className="text-white text-sm font-semibold">
           {plural(selected.length, 'order')} selected
