@@ -1,7 +1,7 @@
 'use client'
 
 import { BRAND_NAME } from '@/lib/brand'
-import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -63,6 +63,22 @@ function writeCollapsed(value: boolean) {
   listeners.forEach(l => l())
 }
 
+// Phones (below Tailwind's `md`) get a bottom tab bar instead of the sidebar.
+// The sidebar and tab bar are switched with CSS so there's no flash on load;
+// this hook only decides which copy of the notification bell mounts, so it
+// doesn't poll twice.
+const PHONE_QUERY = '(max-width: 767px)'
+function subscribePhone(cb: () => void) {
+  const mq = window.matchMedia(PHONE_QUERY)
+  mq.addEventListener('change', cb)
+  return () => mq.removeEventListener('change', cb)
+}
+const useIsPhone = () =>
+  useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE_QUERY).matches, () => false)
+
+// The four tabs on the phone bar; everything else lives under More.
+const PHONE_TABS = ['/dashboard', '/dashboard/schedule', '/dashboard/clients', '/dashboard/inventory']
+
 function Icon({ children }: { children: ReactNode }) {
   return (
     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 shrink-0" aria-hidden="true">
@@ -76,19 +92,16 @@ export default function DashboardNav() {
   const pathname = usePathname()
   const collapsed = useSyncExternalStore(subscribe, readCollapsed, () => false)
   const toggle = () => writeCollapsed(!collapsed)
+  const isPhone = useIsPhone()
+  const [moreOpen, setMoreOpen] = useState(false)
 
-  // Below md, the expanded sidebar is a drawer over the page rather than a
-  // column that pushes it — 240px is too much of a phone screen to give up.
-  // Picking a link or the backdrop closes it back to the icon rail; Escape
-  // matches every other overlay in this app.
-  const onNavigate = () => { if (window.innerWidth < 768) writeCollapsed(true) }
-
+  // The More sheet closes on Escape, like every other overlay in this app.
   useEffect(() => {
-    if (collapsed) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && window.innerWidth < 768) writeCollapsed(true) }
+    if (!moreOpen) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMoreOpen(false) }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [collapsed])
+  }, [moreOpen])
 
   const signOut = async () => {
     await supabase.auth.signOut()
@@ -105,29 +118,13 @@ export default function DashboardNav() {
 
   return (
     <>
-      {/* Backdrop: only exists below md, and only while the drawer is open —
-          desktop keeps pushing the page instead, no dimming needed. */}
-      {!collapsed && (
-        <div
-          className="fixed inset-0 z-30 bg-black/50 md:hidden"
-          onClick={() => writeCollapsed(true)}
-          aria-hidden="true"
-        />
-      )}
-
       <aside
-        // 100vh on a phone includes the strip behind the browser's address bar, which
-        // pushed Sign out off the bottom of the screen. dvh is the height actually
-        // visible; h-screen stays as the fallback for browsers without it.
-        //
-        // Collapsed (the icon rail) stays `sticky` at every width, inline in the
-        // page's flex row. Expanded is `fixed` below md — out of flow, so it
-        // overlays the page as a drawer rather than shrinking it — and back to
-        // `sticky` at md and up, where there's room for it to push the page.
-        className={`${collapsed ? 'sticky' : 'fixed md:sticky'} top-0 left-0 z-40 h-screen supports-[height:100dvh]:h-dvh shrink-0 flex flex-col bg-gray-900 border-r border-gray-800 transition-[width] duration-200 ${collapsed ? 'w-16' : 'w-60'}`}
+        // Desktop and tablet only; phones get the bottom tab bar below.
+        // dvh rather than vh so Sign out isn't pushed behind browser chrome.
+        className={`hidden md:flex sticky top-0 left-0 z-40 h-screen supports-[height:100dvh]:h-dvh shrink-0 flex-col bg-gray-900 border-r border-gray-800 transition-[width] duration-200 ${collapsed ? 'w-16' : 'w-60'}`}
       >
         <div className={`shrink-0 flex items-center py-3 ${collapsed ? 'justify-center px-2' : 'justify-between px-4'}`}>
-          {!collapsed && <Link href="/dashboard" onClick={onNavigate} className="text-indigo-400 font-bold text-lg">{BRAND_NAME}</Link>}
+          {!collapsed && <Link href="/dashboard" className="text-indigo-400 font-bold text-lg">{BRAND_NAME}</Link>}
           <button
             type="button"
             onClick={toggle}
@@ -151,7 +148,6 @@ export default function DashboardNav() {
               <Link
                 key={l.href}
                 href={l.href}
-                onClick={onNavigate}
                 title={collapsed ? `${l.label} — ${l.hint}` : l.hint}
                 aria-label={collapsed ? l.label : undefined}
                 aria-current={active ? 'page' : undefined}
@@ -167,7 +163,7 @@ export default function DashboardNav() {
         </nav>
 
         <div className="shrink-0 px-2 py-3 border-t border-gray-800 space-y-1">
-          <NotificationBell variant="sidebar" collapsed={collapsed} />
+          {!isPhone && <NotificationBell variant="sidebar" collapsed={collapsed} />}
           <button
             onClick={signOut}
             title="Sign out"
@@ -183,6 +179,92 @@ export default function DashboardNav() {
           </button>
         </div>
       </aside>
+      {/* Phone top bar: name and the notification bell. */}
+      <header className="md:hidden fixed top-0 inset-x-0 z-40 h-12 flex items-center justify-between px-4 bg-gray-900/95 backdrop-blur border-b border-gray-800">
+        <Link href="/dashboard" className="text-indigo-400 font-bold text-lg">{BRAND_NAME}</Link>
+        {isPhone && <NotificationBell variant="header" />}
+      </header>
+
+      {/* Phone tab bar. Padding at the bottom keeps it clear of the iPhone
+          home indicator when installed to the home screen. */}
+      <nav aria-label="Main" className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-gray-900/95 backdrop-blur border-t border-gray-800 pb-[env(safe-area-inset-bottom)]">
+        <div className="grid grid-cols-5">
+          {PHONE_TABS.map(href => {
+            const l = LINKS.find(x => x.href === href)!
+            const active = href === activeHref && !moreOpen
+            return (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setMoreOpen(false)}
+                aria-current={active ? 'page' : undefined}
+                className={`flex flex-col items-center justify-center gap-1 h-16 text-[11px] font-medium ${active ? 'text-indigo-300' : 'text-gray-400'}`}
+              >
+                <Icon>{ICONS[href]}</Icon>
+                {l.label}
+              </Link>
+            )
+          })}
+          {(() => {
+            // More lights up when the current page is one of the links under it.
+            const inMore = !!activeHref && !PHONE_TABS.includes(activeHref)
+            return (
+              <button
+                type="button"
+                onClick={() => setMoreOpen(o => !o)}
+                aria-expanded={moreOpen}
+                className={`flex flex-col items-center justify-center gap-1 h-16 text-[11px] font-medium ${moreOpen || inMore ? 'text-indigo-300' : 'text-gray-400'}`}
+              >
+                <Icon><circle cx="4.5" cy="10" r="1.3" fill="currentColor" /><circle cx="10" cy="10" r="1.3" fill="currentColor" /><circle cx="15.5" cy="10" r="1.3" fill="currentColor" /></Icon>
+                More
+              </button>
+            )
+          })()}
+        </div>
+      </nav>
+
+      {/* More sheet: the rest of the links, and Sign out. Slides up above the
+          tab bar; tapping outside it, a link, or More again closes it. */}
+      {moreOpen && (
+        <div className="md:hidden fixed inset-0 z-30" onClick={() => setMoreOpen(false)}>
+          <div className="absolute inset-0 bg-black/50" aria-hidden="true" />
+          <div
+            onClick={e => e.stopPropagation()}
+            className="absolute inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] bg-gray-900 border-t border-gray-800 rounded-t-2xl p-3"
+          >
+            <div className="space-y-1">
+              {LINKS.filter(l => !PHONE_TABS.includes(l.href)).map(l => {
+                const active = l.href === activeHref
+                return (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    onClick={() => setMoreOpen(false)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium ${active ? 'bg-indigo-500/15 text-indigo-300' : 'text-gray-300'}`}
+                  >
+                    <Icon>{ICONS[l.href]}</Icon>
+                    <span className="flex-1">{l.label}</span>
+                    <span className="text-xs text-gray-500 truncate max-w-[50%] text-right">{l.hint}</span>
+                  </Link>
+                )
+              })}
+              <div className="border-t border-gray-800 my-1" aria-hidden="true" />
+              <button
+                onClick={() => { setMoreOpen(false); signOut() }}
+                className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium text-gray-400"
+              >
+                <Icon>
+                  <path d="M8 3.5H5A1.5 1.5 0 0 0 3.5 5v10A1.5 1.5 0 0 0 5 16.5h3" />
+                  <path d="M12.5 6.5 16 10l-3.5 3.5" />
+                  <line x1="16" y1="10" x2="8" y2="10" />
+                </Icon>
+                Sign out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   )
 }
