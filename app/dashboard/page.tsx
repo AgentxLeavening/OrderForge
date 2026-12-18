@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useCallback, type MouseEvent } from 'react'
+import { useEffect, useState, useCallback, useSyncExternalStore, type MouseEvent } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import NewOrderModal, { CHANNEL_OPTIONS } from '@/app/components/NewOrderModal'
@@ -95,6 +95,21 @@ const ARCHIVE_COLUMNS = COLUMNS.filter(c => ARCHIVE_STATUSES.includes(c.key))
 
 const DEFAULT_LAYOUT = ['stats', 'kanban', 'analytics']
 
+// Phones (below Tailwind's `md`, the same cut-off the sidebar uses) get a
+// different board: status tabs showing one column at a time, instead of four
+// columns stacked into one long scroll that you can't drag across anyway.
+// Moving an order on a phone goes through Select and the bulk bar. Rendered
+// as either/or rather than both-and-hide-one, because two copies of the board
+// would register the same droppable ids twice.
+const PHONE_QUERY = '(max-width: 767px)'
+function subscribePhone(cb: () => void) {
+  const mq = window.matchMedia(PHONE_QUERY)
+  mq.addEventListener('change', cb)
+  return () => mq.removeEventListener('change', cb)
+}
+const useIsPhone = () =>
+  useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE_QUERY).matches, () => false)
+
 export default function DashboardPage() {
   const router = useRouter()
   const [profile, setProfile] = useState<Profile | null>(null)
@@ -126,6 +141,10 @@ export default function DashboardPage() {
   const [selectCol, setSelectCol] = useState<string | null>(null)
   const selectMode = selectCol !== null
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const isPhone = useIsPhone()
+  // The phone board's open tab. null = not chosen yet, which shows the first
+  // active column that has orders in it.
+  const [phoneTab, setPhoneTab] = useState<string | null>(null)
 
   const fetchOrders = useCallback(async (userId: string, clientList: ClientOption[]) => {
     const { data } = await supabase
@@ -728,7 +747,7 @@ export default function DashboardPage() {
     const canSelect = selectCol === order.status
 
     return (
-      <Draggable key={order.id} draggableId={order.id} index={index} isDragDisabled={selectMode}>
+      <Draggable key={order.id} draggableId={order.id} index={index} isDragDisabled={selectMode || isPhone}>
         {(provided, snapshot) => (
           <div
             onClick={() => (canSelect ? toggleSelected(order.id) : router.push(`/dashboard/orders/${order.id}`))}
@@ -834,7 +853,86 @@ export default function DashboardPage() {
     )
   }
 
-  const renderKanban = () => (
+  const renderPhoneKanban = () => {
+    const counts = Object.fromEntries(COLUMNS.map(c => [c.key, filteredOrders.filter(o => o.status === c.key).length]))
+    const tab = phoneTab ?? ACTIVE_COLUMNS.find(c => counts[c.key] > 0)?.key ?? ACTIVE_COLUMNS[0].key
+    const col = COLUMNS.find(c => c.key === tab)!
+    const colOrders = filteredOrders.filter(o => o.status === tab)
+    const colOrderIds = colOrders.map(o => o.id)
+    const allExpanded = colOrderIds.length > 0 && colOrderIds.every(id => expandedOrders.has(id))
+
+    return (
+      <div className="bg-gray-900 border border-gray-800 rounded-2xl">
+        {/* Status tabs: scroll sideways; finished states sit after a divider. */}
+        <div role="tablist" aria-label="Order status" className="flex gap-2 overflow-x-auto px-3 pt-3 pb-2 [scrollbar-width:none]">
+          {COLUMNS.map((c, i) => {
+            const active = c.key === tab
+            return (
+              <div key={c.key} className="flex items-center gap-2 shrink-0">
+                {i === ACTIVE_COLUMNS.length && <span aria-hidden="true" className="w-px h-5 bg-gray-700" />}
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => { setPhoneTab(c.key); if (selectCol && selectCol !== c.key) exitSelectMode() }}
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-sm whitespace-nowrap transition cursor-pointer ${
+                    active ? 'bg-indigo-600 text-white' : 'bg-gray-800 text-gray-400'
+                  }`}
+                >
+                  {c.label}
+                  <span className={`text-xs font-bold ${active ? 'text-indigo-200' : 'text-gray-500'}`}>{counts[c.key]}</span>
+                </button>
+              </div>
+            )
+          })}
+        </div>
+
+        <div className="px-3 pb-3">
+          {colOrderIds.length > 0 && (
+            <div className="flex items-center gap-4 text-sm py-2">
+              {selectCol === tab ? (
+                <>
+                  <button type="button" onClick={() => toggleSelectGroup(colOrderIds)} className="text-indigo-300 py-1 cursor-pointer">
+                    {colOrderIds.every(id => selectedIds.has(id)) ? 'Unselect all' : 'Select all'}
+                  </button>
+                  <button type="button" onClick={exitSelectMode} className="text-gray-400 py-1 cursor-pointer">Done</button>
+                </>
+              ) : (
+                <button type="button" onClick={() => startSelectIn(tab)} className="text-gray-400 py-1 cursor-pointer">
+                  Select to move
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setOrdersExpanded(colOrderIds, !allExpanded)}
+                className="ml-auto text-gray-400 py-1 cursor-pointer"
+              >
+                {allExpanded ? 'Collapse all' : 'Expand all'}
+              </button>
+            </div>
+          )}
+
+          {/* One droppable for the open tab, only so the shared card renderer
+              (a Draggable) has somewhere to live. Dropping within it is a no-op. */}
+          <DragDropContext onDragEnd={onDragEnd}>
+            <Droppable droppableId={tab} isDropDisabled>
+              {provided => (
+                <div ref={provided.innerRef} {...provided.droppableProps} className="space-y-2">
+                  {colOrders.length === 0 && (
+                    <p className="text-gray-600 text-sm text-center py-8">No {col.label.toLowerCase()} orders</p>
+                  )}
+                  {colOrders.map(renderOrderCard)}
+                  {provided.placeholder}
+                </div>
+              )}
+            </Droppable>
+          </DragDropContext>
+        </div>
+      </div>
+    )
+  }
+
+  const renderKanban = () => isPhone ? renderPhoneKanban() : (
     <DragDropContext onDragEnd={onDragEnd}>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {ACTIVE_COLUMNS.map(col => {
