@@ -1133,3 +1133,13 @@ single-shop seller is the Pro features, the 10-client cap and one connection.
    trial end; cancel via the portal.
 5. Supabase email confirmation must be ON, since the no-card trial starts only
    for a confirmed email.
+
+## Etsy limited to the owner's account (2026-12-18)
+The current Etsy app is a Seller App: Etsy allows it for the developer's own
+shop only, with no commercial use. Until commercial access is approved, Etsy
+connect, sync, scheduled sync and webhooks only run for accounts listed in the
+`ETSY_ALLOWED_USERS` env var (comma-separated Supabase user ids or account
+emails). Unset means nobody. Logic in `lib/providerAccess.ts`; delete its etsy
+entry once commercial access is granted. Etsy's required trademark notice is
+`app/components/EtsyDisclaimer.tsx`, shown in the landing footer, every
+dashboard page, and the Terms and Privacy pages.

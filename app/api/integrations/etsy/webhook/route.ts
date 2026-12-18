@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
+import { isProviderPausedForUserId } from '@/lib/providerAccess'
 import { parseEtsyOrderEvent, verifyEtsyWebhook } from '@/lib/integrations/etsyWebhooks'
 import { etsyProvider } from '@/lib/integrations/etsy'
 import { syncSingleOrder } from '@/lib/integrations/sync'
@@ -88,6 +89,12 @@ export async function POST(request: NextRequest) {
   let failed = false
   for (const conn of connections) {
     try {
+      // Etsy is limited to an allow list for now (lib/providerAccess.ts):
+      // leave a paused account's orders alone.
+      if (await isProviderPausedForUserId(admin, 'etsy', conn.user_id)) {
+        console.log('[etsy] webhook skipped, Etsy paused for this account', { webhookId, receiptId: event.receiptId })
+        continue
+      }
       const result = await syncSingleOrder(etsyProvider, conn.user_id, event.receiptId, {
         statusFloor: STATUS_FLOOR[event.eventType],
       })
