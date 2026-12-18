@@ -1,5 +1,5 @@
 import { BRAND_NAME } from '@/lib/brand'
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -16,6 +16,19 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: BRAND_NAME,
   description: "Order, inventory, and pricing management for makers and small shops.",
+  // Installed on an iPhone home screen (app/manifest.ts covers Android and
+  // desktop): open full screen under the app's own name. The home-screen icon
+  // is app/apple-icon.png.
+  appleWebApp: {
+    capable: true,
+    title: BRAND_NAME,
+    statusBarStyle: "black",
+  },
+};
+
+// Colours the phone's status bar / browser chrome to match the dark UI.
+export const viewport: Viewport = {
+  themeColor: "#030712",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
