@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase'
 import { normalizeVenmoUsername } from '@/lib/venmo'
 import { normalizePaypalMeName } from '@/lib/paypal'
 import StripeConnection from '@/app/components/StripeConnection'
+import InstallAppCard from '@/app/components/InstallAppCard'
 import { CARD_PAYMENTS_ENABLED, isProviderPaused } from '@/lib/features'
 
 type ProviderId = 'etsy' | 'ebay' | 'shopify' | 'tiktok' | 'facebook'
@@ -370,6 +371,8 @@ export default function SettingsPage() {
         )}
 
         {CARD_PAYMENTS_ENABLED && <StripeConnection notice={stripeNotice} />}
+
+        <InstallAppCard />
 
         <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 mt-6">
           <h2 className="text-white font-semibold mb-1">Marketplace connections</h2>
