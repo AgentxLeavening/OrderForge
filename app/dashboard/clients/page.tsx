@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation'
 import { PlanLimitError, UsageNote } from '@/app/components/PlanLimit'
 import { usePlan } from '@/app/components/PlanProvider'
 import Link from 'next/link'
+import HelpTour, { HelpButton } from '@/app/components/tour/HelpTour'
+import { clientsTour } from '@/app/components/tour/clientsTour'
 import { amountDue, isOwed, summarizePayments, type BillableLine, type PaymentRecord } from '@/lib/payments'
 
 type Client = {
@@ -44,6 +46,14 @@ export default function ClientsPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
+  const [showHelp, setShowHelp] = useState(false)
+
+  // Select mode: tapping a row ticks it instead of opening the client, and a
+  // bar above the list deletes everything ticked in one go.
+  const [selectMode, setSelectMode] = useState(false)
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
 
   const fetchClients = useCallback(async (uid: string) => {
     const { data } = await supabase
@@ -142,6 +152,43 @@ export default function ClientsPage() {
     c.platform.toLowerCase().includes(search.toLowerCase())
   )
 
+  // Only count ticks the search still shows, so "Delete" never removes a
+  // client the user can't currently see.
+  const selectedVisible = filtered.filter(c => selected.has(c.id))
+  const allVisibleSelected = filtered.length > 0 && selectedVisible.length === filtered.length
+
+  const toggleSelected = (id: string) => {
+    setSelected(prev => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const exitSelectMode = () => {
+    setSelectMode(false)
+    setSelected(new Set())
+    setDeleteError('')
+  }
+
+  const handleDeleteSelected = async () => {
+    const ids = selectedVisible.map(c => c.id)
+    if (ids.length === 0) return
+    const label = ids.length === 1 ? `"${selectedVisible[0].name}"` : `${ids.length} clients`
+    if (!confirm(`Delete ${label}? Their orders will not be deleted.`)) return
+
+    setDeleting(true)
+    setDeleteError('')
+    const { error } = await supabase.from('clients').delete().in('id', ids).eq('user_id', userId)
+    setDeleting(false)
+    if (error) { setDeleteError(error.message); return }
+
+    exitSelectMode()
+    await fetchClients(userId)
+    void refreshPlan()
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-950 flex items-center justify-center">
@@ -154,17 +201,28 @@ export default function ClientsPage() {
     <div className="min-h-screen bg-gray-950">
       <main className="max-w-5xl mx-auto px-6 py-10">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-bold text-white">Clients</h1>
             <p className="text-gray-400 mt-1">{clients.length} total clients</p>
           </div>
-          <button
-            onClick={() => setShowModal(true)}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-3 rounded-lg transition"
-          >
-            + Add Client
-          </button>
+          <div className="flex items-center gap-3">
+            <HelpButton onClick={() => setShowHelp(true)} />
+            {clients.length > 0 && (
+              <button
+                onClick={() => (selectMode ? exitSelectMode() : setSelectMode(true))}
+                className="text-sm text-gray-300 hover:text-white border border-gray-700 hover:border-gray-500 rounded px-3 py-2 transition"
+              >
+                {selectMode ? 'Done' : 'Select'}
+              </button>
+            )}
+            <button
+              onClick={() => setShowModal(true)}
+              className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-3 rounded-lg transition"
+            >
+              + Add Client
+            </button>
+          </div>
         </div>
 
         {/* Search */}
@@ -174,6 +232,31 @@ export default function ClientsPage() {
           placeholder="Search clients..."
           className="w-full bg-gray-900 border border-gray-800 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 mb-6"
         />
+
+        {selectMode && (
+          <div className="sticky top-14 md:top-4 z-10 flex flex-wrap items-center justify-between gap-3 bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 mb-4 shadow-lg shadow-black/30">
+            <span className="text-sm text-gray-300">
+              {selectedVisible.length} selected
+            </span>
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => setSelected(allVisibleSelected ? new Set() : new Set(filtered.map(c => c.id)))}
+                disabled={filtered.length === 0}
+                className="text-sm text-gray-400 hover:text-white transition disabled:opacity-40"
+              >
+                {allVisibleSelected ? 'Clear' : 'Select all'}
+              </button>
+              <button
+                onClick={handleDeleteSelected}
+                disabled={selectedVisible.length === 0 || deleting}
+                className="text-sm bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg px-4 py-2 transition disabled:opacity-40 disabled:hover:bg-red-600"
+              >
+                {deleting ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
+            {deleteError && <p className="w-full text-sm text-red-400">{deleteError}</p>}
+          </div>
+        )}
 
         {/* Client List */}
         {filtered.length === 0 ? (
@@ -190,14 +273,20 @@ export default function ClientsPage() {
           </div>
         ) : (
           <div className="space-y-3">
-            {filtered.map(client => (
-              <Link
-                key={client.id}
-                href={`/dashboard/clients/${client.id}`}
-                className="block bg-gray-900 border border-gray-800 hover:border-indigo-500 rounded-2xl px-6 py-5 transition"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
+            {filtered.map(client => {
+              const isSelected = selected.has(client.id)
+              const rowClass = `block w-full text-left bg-gray-900 border ${isSelected ? 'border-indigo-500' : 'border-gray-800'} hover:border-indigo-500 rounded-2xl px-6 py-5 transition`
+              const body = (
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-4 min-w-0">
+                    {selectMode && (
+                      <span
+                        aria-hidden="true"
+                        className={`w-5 h-5 shrink-0 rounded border flex items-center justify-center text-xs ${isSelected ? 'bg-indigo-600 border-indigo-500 text-white' : 'border-gray-600 bg-gray-800'}`}
+                      >
+                        {isSelected && '✓'}
+                      </span>
+                    )}
                     {/* Avatar */}
                     <div className="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold text-sm shrink-0">
                       {client.name.charAt(0).toUpperCase()}
@@ -219,14 +308,32 @@ export default function ClientsPage() {
                     <span className="text-xs bg-gray-800 text-gray-300 px-3 py-1 rounded-full">
                       {PLATFORM_LABELS[client.platform] || client.platform}
                     </span>
-                    <span className="text-gray-600">→</span>
+                    {!selectMode && <span className="text-gray-600">→</span>}
                   </div>
                 </div>
-              </Link>
-            ))}
+              )
+              return selectMode ? (
+                <button
+                  key={client.id}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={isSelected}
+                  onClick={() => toggleSelected(client.id)}
+                  className={rowClass}
+                >
+                  {body}
+                </button>
+              ) : (
+                <Link key={client.id} href={`/dashboard/clients/${client.id}`} className={rowClass}>
+                  {body}
+                </Link>
+              )
+            })}
           </div>
         )}
       </main>
+
+      {showHelp && <HelpTour tour={clientsTour} onClose={() => setShowHelp(false)} />}
 
       {/* Add Client Modal */}
       {showModal && (
