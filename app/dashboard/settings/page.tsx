@@ -61,6 +61,9 @@ export default function SettingsPage() {
 
   const [connections, setConnections] = useState<Connection[]>([])
   const [connectionsLoading, setConnectionsLoading] = useState(true)
+  // Marketplaces this account can't use right now, from the server: paused
+  // for everyone (lib/features.ts) or limited to an allow list (lib/providerAccess.ts).
+  const [pausedProviders, setPausedProviders] = useState<string[]>([])
   const [syncingProvider, setSyncingProvider] = useState<string | null>(null)
   const [connectNotice, setConnectNotice] = useState<{ provider: string; status: string } | null>(null)
   const [shopifyDomain, setShopifyDomain] = useState('')
@@ -73,6 +76,7 @@ export default function SettingsPage() {
       if (res.ok) {
         const json = await res.json()
         setConnections(json.connections || [])
+        setPausedProviders(json.paused || [])
       }
     } catch (e) {
       console.warn('Failed loading connection status', e)
@@ -405,7 +409,7 @@ export default function SettingsPage() {
 
                 // A paused marketplace (see lib/features.ts) can't connect or
                 // sync, so say so instead of offering buttons that only fail.
-                if (isProviderPaused(provider)) {
+                if (isProviderPaused(provider) || pausedProviders.includes(provider)) {
                   return (
                     <div key={provider} className="flex items-center justify-between bg-gray-800 rounded-lg px-4 py-3">
                       <div>

@@ -1,6 +1,7 @@
 import { BRAND_NAME } from '@/lib/brand'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import EtsyDisclaimer from '@/app/components/EtsyDisclaimer'
 
 export const metadata: Metadata = {
   title: `Privacy Policy · ${BRAND_NAME}`,
@@ -205,6 +206,8 @@ export default function PrivacyPage() {
             .
           </p>
         </Section>
+
+        <EtsyDisclaimer className="pt-4 border-t border-gray-800" />
       </div>
     </div>
   )

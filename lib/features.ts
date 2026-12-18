@@ -13,5 +13,7 @@ export const CARD_PAYMENTS_ENABLED = process.env.NEXT_PUBLIC_CARD_PAYMENTS === '
 // Connect/Sync buttons and skip it in the scheduled sync; connected rows stay
 // in the database untouched. Etsy was paused 2026-12-16 after the original
 // app was declined and is back on a new Etsy app (new ETSY_* values in Vercel).
+// That new app is a Seller App (own shop only), so Etsy is also limited to the
+// accounts in ETSY_ALLOWED_USERS — see lib/providerAccess.ts.
 export const PAUSED_PROVIDERS: readonly string[] = []
 export const isProviderPaused = (id: string) => PAUSED_PROVIDERS.includes(id)
