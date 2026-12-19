@@ -2,6 +2,7 @@ import { BRAND_NAME } from '@/lib/brand'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
+import EtsyDisclaimer from '@/app/components/EtsyDisclaimer'
 
 export const metadata: Metadata = {
   title: `${BRAND_NAME} — know what you actually made`,
@@ -238,6 +239,9 @@ export default function LandingPage() {
               Privacy Policy
             </Link>
           </span>
+        </div>
+        <div className="max-w-6xl mx-auto px-6 pb-8">
+          <EtsyDisclaimer className="text-center" />
         </div>
       </footer>
     </div>

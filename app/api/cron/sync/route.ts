@@ -1,5 +1,6 @@
 import crypto from 'crypto'
 import { isProviderPaused } from '@/lib/features'
+import { isProviderPausedForUserId } from '@/lib/providerAccess'
 import { NextResponse, type NextRequest } from 'next/server'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { syncProviderOrders } from '@/lib/integrations/sync'
@@ -71,6 +72,11 @@ export async function POST(request: NextRequest) {
 
     for (const conn of connections || []) {
       try {
+        // Etsy is limited to an allow list for now (lib/providerAccess.ts).
+        if (await isProviderPausedForUserId(admin, providerId, conn.user_id)) {
+          results.push({ provider: providerId, skipped: 'paused for this account' })
+          continue
+        }
         const result = await syncProviderOrders(provider, conn.user_id)
         results.push({ provider: providerId, ...result })
       } catch (e) {

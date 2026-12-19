@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
+import { pausedProvidersForUser } from '@/lib/providerAccess'
+
+const PROVIDER_IDS = ['etsy', 'ebay', 'shopify', 'tiktok', 'facebook']
 
 // GET /api/integrations/status — connection status for the signed-in user,
 // deliberately excluding tokens (this response reaches the browser).
@@ -16,5 +19,7 @@ export async function GET() {
     .eq('user_id', user.id)
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json({ connections: data || [] })
+  // Which marketplaces this account can't connect or sync right now, so the
+  // Settings page shows them as unavailable instead of offering buttons that fail.
+  return NextResponse.json({ connections: data || [], paused: pausedProvidersForUser(PROVIDER_IDS, user) })
 }
