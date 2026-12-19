@@ -1143,3 +1143,25 @@ emails). Unset means nobody. Logic in `lib/providerAccess.ts`; delete its etsy
 entry once commercial access is granted. Etsy's required trademark notice is
 `app/components/EtsyDisclaimer.tsx`, shown in the landing footer, every
 dashboard page, and the Terms and Privacy pages.
+
+## Maybe: Amazon Handmade (researched 2026-12-19, not started)
+Parked as a "maybe" by the user. Findings, so nobody has to redo them:
+- No Handmade-specific API. Handmade shops are normal Amazon seller accounts,
+  so it would be the **Selling Partner API (SP-API)**: Orders API for orders
+  and items, and Amazon Custom orders carry a link to the buyer's
+  customization on each order item.
+- **Access is the hard part, like Etsy commercial.** A private app (our own
+  seller account only) is easy. Connecting other sellers needs a **public
+  app**, reviewed by Amazon, with OAuth consent per seller. Buyer name and
+  shipping address are "restricted data": extra role approval, a Restricted
+  Data Token per call, and a security/data-protection review.
+- No plain webhooks: order notifications come through AWS SQS/EventBridge.
+  Polling `getOrders` is the simpler first version, as with the other providers.
+- Fees: Amazon announced a $1,400/yr developer fee plus GET-call usage fees
+  for 2026, then reportedly dropped both (mid-2026 reports). Confirm on the
+  Solution Provider Portal before committing.
+- Prerequisite: an Amazon Handmade seller account to test against.
+- If built: new `lib/integrations/amazon.ts` on the shared `MarketplaceProvider`
+  interface, add `amazon` to the `marketplace_connections.provider` check
+  constraint, and follow the eBay deletion-notification pattern for whatever
+  data-deletion duties Amazon's policy imposes.
