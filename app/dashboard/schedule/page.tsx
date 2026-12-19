@@ -6,6 +6,8 @@ import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { CHANNEL_OPTIONS } from '@/app/components/NewOrderModal'
 import OrderTypeIcon from '@/app/components/OrderTypeIcon'
+import HelpTour, { HelpButton } from '@/app/components/tour/HelpTour'
+import { scheduleTour } from '@/app/components/tour/scheduleTour'
 import { dueLabel, groupByDue, type DueBucket, type ScheduleOrder } from '@/lib/schedule'
 
 type Order = ScheduleOrder & {
@@ -37,6 +39,7 @@ export default function SchedulePage() {
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState<string | null>(null)
+  const [showHelp, setShowHelp] = useState(false)
 
   const load = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser()
@@ -71,7 +74,10 @@ export default function SchedulePage() {
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center justify-between mb-2">
           <h1 className="text-2xl font-bold text-white">Schedule</h1>
-          <Link href="/dashboard" className="text-sm text-indigo-400 hover:text-indigo-300">← Dashboard</Link>
+          <div className="flex items-center gap-4">
+            <Link href="/dashboard" className="text-sm text-indigo-400 hover:text-indigo-300">← Dashboard</Link>
+            <HelpButton onClick={() => setShowHelp(true)} />
+          </div>
         </div>
         <p className="text-gray-500 text-sm mb-6">
           Every unfinished order by when it&apos;s due. Set a date on any row — it saves straight away.
@@ -103,7 +109,7 @@ export default function SchedulePage() {
                       return (
                         <div key={order.id} className="flex flex-wrap items-center gap-3 bg-gray-800 rounded-xl px-4 py-3">
                           <OrderTypeIcon type={order.type} className="text-base shrink-0" />
-                          <Link href={`/dashboard/orders/${order.id}`} className="min-w-0 flex-1">
+                          <Link href={`/dashboard/orders/${order.id}`} className="min-w-0 flex-1 basis-[calc(100%-2.5rem)] sm:basis-0">
                             <p className="text-white text-sm font-medium truncate hover:text-indigo-300 transition">{order.title}</p>
                             <p className="text-gray-500 text-xs truncate">
                               {order.order_number}
@@ -114,7 +120,7 @@ export default function SchedulePage() {
                           <span className="text-xs bg-gray-900 text-gray-400 px-2 py-1 rounded-full shrink-0">
                             {STATUS_LABELS[order.status] || order.status}
                           </span>
-                          <span className={`text-xs shrink-0 w-24 text-right ${section.key === 'overdue' ? 'text-red-400' : section.key === 'today' ? 'text-amber-300' : 'text-gray-400'}`}>
+                          <span className={`text-xs shrink-0 sm:w-24 sm:text-right ml-auto sm:ml-0 ${section.key === 'overdue' ? 'text-red-400' : section.key === 'today' ? 'text-amber-300' : 'text-gray-400'}`}>
                             {dueLabel(order.due_date)}
                           </span>
                           <input
@@ -134,6 +140,8 @@ export default function SchedulePage() {
           </div>
         )}
       </div>
+
+      {showHelp && <HelpTour tour={scheduleTour} onClose={() => setShowHelp(false)} />}
     </div>
   )
 }
