@@ -240,6 +240,12 @@ export default function LandingPage() {
             </Link>
           </span>
         </div>
+        <div className="max-w-6xl mx-auto px-6 pb-6 flex justify-center">
+          <a href="https://postyourstartup.com/startup/whittli?ref=badge" target="_blank" rel="noopener">
+            {/* eslint-disable-next-line @next/next/no-img-element -- third-party badge served by the listing site; next/image adds nothing */}
+            <img src="https://postyourstartup.com/api/badge/whittli?theme=dark" alt="Featured on PostYourStartup" width="212" height="55" />
+          </a>
+        </div>
         <div className="max-w-6xl mx-auto px-6 pb-8">
           <EtsyDisclaimer className="text-center" />
         </div>
